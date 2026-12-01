@@ -1,0 +1,58 @@
+-- Kakashvili and Japaridze, J. Phys.: Condens. Matter 16, 5815 (2004).
+-- https://arxiv.org/abs/cond-mat/0405048 ; equations (5)-(7).
+-- At fourth order, connected return paths in a chain occupy at most three sites.
+-- The dimer has a decoupled spectator spin at site 3. Subtract its contribution
+-- from each trimer extension to obtain the bulk nearest-neighbor exchange.
+-- Uniform chemical potential 1/2 shifts all half-filled states equally.
+model  Alternating Hubbard chain: bulk exchange through fourth order
+
+given  Λ : open chain of 3 sites
+given  c↑, c↓ : fermion on vertices(Λ)
+given  t : small parameter
+given  𝒮 : spin rotations of (c↑, c↓)
+
+define Uo ≔ 2
+define Ue ≔ 3
+define D₁ ≔ c↑†_1 c↑_1 c↓†_1 c↓_1
+define D₂ ≔ c↑†_2 c↑_2 c↓†_2 c↓_2
+define D₃ ≔ c↑†_3 c↑_3 c↓†_3 c↓_3
+define N ≔ Σ_i (c↑†_i c↑_i + c↓†_i c↓_i)
+define A₀ ≔ Uo (D₁ + D₃) + Ue D₂ − N / 2
+define B₀ ≔ Ue (D₁ + D₃) + Uo D₂ − N / 2
+define V ≔ −t Σ_i (c↑†_i c↑_{i+1} + c↑†_{i+1} c↑_i + c↓†_i c↓_{i+1} + c↓†_{i+1} c↓_i)
+define Vd ≔ −t (c↑†_1 c↑_2 + c↑†_2 c↑_1 + c↓†_1 c↓_2 + c↓†_2 c↓_1)
+define H_o ≔ A₀ + V
+define H_e ≔ B₀ + V
+define H_d ≔ A₀ + Vd
+
+claim  H_o : Hermitian
+claim  H_o : invariant under 𝒮
+claim  H_e : Hermitian
+claim  H_e : invariant under 𝒮
+claim  H_d : Hermitian
+claim  H_d : invariant under 𝒮
+
+expand O_eff ≔ SW of H_o around A₀ to O(t⁵)
+expand E_eff ≔ SW of H_e around B₀ to O(t⁵)
+expand D_eff ≔ SW of H_d around A₀ to O(t⁵)
+
+-- spin_exchange extracts the coefficient of t^order multiplying
+-- S_i · S_j − 1/4 on the singly occupied subspace.
+define J2 ≔ spin_exchange(O_eff, 1, 2, 2) + spin_exchange(E_eff, 1, 2, 2) − spin_exchange(D_eff, 1, 2, 2)
+define J4 ≔ spin_exchange(O_eff, 1, 2, 4) + spin_exchange(E_eff, 1, 2, 4) − spin_exchange(D_eff, 1, 2, 4)
+define Jo4 ≔ spin_exchange(O_eff, 1, 3, 4)
+define Je4 ≔ spin_exchange(E_eff, 1, 3, 4)
+define Jp4 ≔ (Jo4 + Je4) / 2
+define dJp4 ≔ (Jo4 − Je4) / 2
+
+claim  J2 = 2 (1 / Uo + 1 / Ue)
+claim  J4 = −2 (3 / Uo³ + 3 / Ue³ + 1 / (Uo² Ue) + 1 / (Uo Ue²))
+claim  Jp4 = 2 (1 / Uo³ + 1 / Ue³)
+claim  dJp4 = 2 (Uo − Ue) / (Uo² Ue²)
+
+compare O_eff with exact diagonalization at t = 2/25
+compare O_eff with exact diagonalization at t = 1/25
+compare E_eff with exact diagonalization at t = 2/25
+compare E_eff with exact diagonalization at t = 1/25
+compare D_eff with exact diagonalization at t = 2/25
+compare D_eff with exact diagonalization at t = 1/25
