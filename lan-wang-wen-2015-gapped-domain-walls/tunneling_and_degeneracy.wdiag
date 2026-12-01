@@ -1,0 +1,224 @@
+# T. Lan, J. C. Wang and X.-G. Wen, Gapped Domain Walls, Gapped Boundaries
+# and Topological Degeneracy (2015), https://arxiv.org/abs/1408.6514
+# Eq. (2), the Abelian form of Eq. (3), Fig. 3, and Supplement I–V.
+# Each physical anyon label is encoded by one neutral pair of auxiliary
+# cyclic-4 wires L R: (0,0), (1,3), (2,2), (3,1) in the paper's order.
+# All component maps vanish on unused pairs. Auxiliary charges permit ordinary
+# tensor contractions in WDiag. Both toric-code and double-semion fusion are
+# XOR in this labeling. Doubled Fibonacci uses Fibonacci fusion in each factor.
+theory TunnelingAndDegeneracy
+object L R
+generator STc : L R -> L R
+generator TTc : L R -> L R
+generator SDs : L R -> L R
+generator TDs : L R -> L R
+generator exchange : L R -> L R
+generator identityWall : L R -> L R
+generator electric : L R ->
+generator magnetic : L R ->
+generator semion : L R ->
+generator fibonacci : L R ->
+generator emitE : -> L R
+generator emitM : -> L R
+generator emitS : -> L R
+generator emitF : -> L R
+generator filterE : L R -> L R
+generator filterM : L R -> L R
+generator filterS : L R -> L R
+generator fuseAbelian : L R L R -> L R
+generator fuseFib : L R L R -> L R
+generator traceIn : -> L R L R
+generator traceOut : L R L R ->
+generator one : ->
+generator two : ->
+generator four : ->
+generator five : ->
+generator eight : ->
+generator fifteen : ->
+
+# W_AB is written input-to-output in the diagrams. The four factorized TC
+# walls are emitE/emitM after electric/magnetic; the two DS-to-TC walls
+# use semion as input and emitE/emitM as output.
+rule STc_e : STc ; electric = electric
+rule TTc_e : TTc ; electric = electric
+rule STc_m : STc ; magnetic = magnetic
+rule TTc_m : TTc ; magnetic = magnetic
+rule SDs_s : SDs ; semion = semion
+rule TDs_s : TDs ; semion = semion
+rule e_STc : emitE ; STc = emitE
+rule e_TTc : emitE ; TTc = emitE
+rule m_STc : emitM ; STc = emitM
+rule m_TTc : emitM ; TTc = emitM
+rule S_exchange : STc ; exchange = exchange ; STc
+rule T_exchange : TTc ; exchange = exchange ; TTc
+
+# With Abelian fusion a binary W obeys Eq. (3) exactly when its occupied
+# pairs are closed under fusion. These rules check this for the exchange
+# graph and for the boundary supports that factorize the other walls.
+rule exchange_preserves_fusion : fuseAbelian ; exchange = (exchange * exchange) ; fuseAbelian
+rule electric_support_closed : (filterE * filterE) ; fuseAbelian ; electric = electric * electric
+rule magnetic_support_closed : (filterM * filterM) ; fuseAbelian ; magnetic = magnetic * magnetic
+rule semion_support_closed : (filterS * filterS) ; fuseAbelian ; semion = semion * semion
+
+rule exchange_squared : exchange ; exchange = identityWall
+rule torus_identity : traceIn ; (identityWall * L * R) ; traceOut = four
+rule torus_exchange : traceIn ; (exchange * L * R) ; traceOut = two
+rule cylinder_ee : emitE ; electric = two
+rule cylinder_mm : emitM ; magnetic = two
+rule cylinder_em : emitE ; magnetic = one
+rule pants_eee : (emitE * emitE) ; fuseAbelian ; electric = four
+rule pants_eem : (emitE * emitE) ; fuseAbelian ; magnetic = two
+rule semion_cylinder : emitS ; semion = two
+rule semion_pants : (emitS * emitS) ; fuseAbelian ; semion = four
+rule semion_four_holes : (emitS * emitS * emitS) ; (fuseAbelian * L * R) ; fuseAbelian ; semion = eight
+rule fibonacci_cylinder : emitF ; fibonacci = two
+rule fibonacci_pants : (emitF * emitF) ; fuseFib ; fibonacci = five
+rule fibonacci_four_holes : (emitF * emitF * emitF) ; (fuseFib * L * R) ; fuseFib ; fibonacci = fifteen
+
+theorem S_mixed_TC_wall : STc ; electric ; emitM = electric ; emitM ; STc by STc_e, m_STc
+theorem T_mixed_TC_wall : TTc ; electric ; emitM = electric ; emitM ; TTc by TTc_e, m_TTc
+theorem S_DS_to_TC_wall : SDs ; semion ; emitE = semion ; emitE ; STc by SDs_s, e_STc
+theorem T_DS_to_TC_wall : TDs ; semion ; emitE = semion ; emitE ; TTc by TDs_s, e_TTc
+theorem torus_two_exchange_walls : traceIn ; ((exchange ; exchange) * L * R) ; traceOut = four by exchange_squared, torus_identity
+
+instance paper_examples in cyclic 4
+  L = 0 + 1 + 2 + 3
+  R = 0 + 1 + 2 + 3
+  STc : 0 0 -> 0 0 = 1/2
+  STc : 1 3 -> 0 0 = 1/2
+  STc : 2 2 -> 0 0 = 1/2
+  STc : 3 1 -> 0 0 = 1/2
+  STc : 0 0 -> 1 3 = 1/2
+  STc : 1 3 -> 1 3 = 1/2
+  STc : 2 2 -> 1 3 = -1/2
+  STc : 3 1 -> 1 3 = -1/2
+  STc : 0 0 -> 2 2 = 1/2
+  STc : 1 3 -> 2 2 = -1/2
+  STc : 2 2 -> 2 2 = 1/2
+  STc : 3 1 -> 2 2 = -1/2
+  STc : 0 0 -> 3 1 = 1/2
+  STc : 1 3 -> 3 1 = -1/2
+  STc : 2 2 -> 3 1 = -1/2
+  STc : 3 1 -> 3 1 = 1/2
+
+  SDs : 0 0 -> 0 0 = 1/2
+  SDs : 1 3 -> 0 0 = 1/2
+  SDs : 2 2 -> 0 0 = 1/2
+  SDs : 3 1 -> 0 0 = 1/2
+  SDs : 0 0 -> 1 3 = 1/2
+  SDs : 1 3 -> 1 3 = -1/2
+  SDs : 2 2 -> 1 3 = 1/2
+  SDs : 3 1 -> 1 3 = -1/2
+  SDs : 0 0 -> 2 2 = 1/2
+  SDs : 1 3 -> 2 2 = 1/2
+  SDs : 2 2 -> 2 2 = -1/2
+  SDs : 3 1 -> 2 2 = -1/2
+  SDs : 0 0 -> 3 1 = 1/2
+  SDs : 1 3 -> 3 1 = -1/2
+  SDs : 2 2 -> 3 1 = -1/2
+  SDs : 3 1 -> 3 1 = 1/2
+
+  TTc : 0 0 -> 0 0 = 1
+  TTc : 1 3 -> 1 3 = 1
+  TTc : 2 2 -> 2 2 = 1
+  TTc : 3 1 -> 3 1 = -1
+
+  TDs : 0 0 -> 0 0 = 1
+  TDs : 1 3 -> 1 3 = z
+  TDs : 2 2 -> 2 2 = -z
+  TDs : 3 1 -> 3 1 = 1
+
+  exchange : 0 0 -> 0 0 = 1
+  exchange : 1 3 -> 2 2 = 1
+  exchange : 2 2 -> 1 3 = 1
+  exchange : 3 1 -> 3 1 = 1
+
+  identityWall : 0 0 -> 0 0 = 1
+  identityWall : 1 3 -> 1 3 = 1
+  identityWall : 2 2 -> 2 2 = 1
+  identityWall : 3 1 -> 3 1 = 1
+
+  electric : 0 0 -> = 1
+  electric : 1 3 -> = 1
+  emitE : -> 0 0 = 1
+  emitE : -> 1 3 = 1
+  filterE : 0 0 -> 0 0 = 1
+  filterE : 1 3 -> 1 3 = 1
+
+  magnetic : 0 0 -> = 1
+  magnetic : 2 2 -> = 1
+  emitM : -> 0 0 = 1
+  emitM : -> 2 2 = 1
+  filterM : 0 0 -> 0 0 = 1
+  filterM : 2 2 -> 2 2 = 1
+
+  semion : 0 0 -> = 1
+  semion : 3 1 -> = 1
+  emitS : -> 0 0 = 1
+  emitS : -> 3 1 = 1
+  filterS : 0 0 -> 0 0 = 1
+  filterS : 3 1 -> 3 1 = 1
+
+  fibonacci : 0 0 -> = 1
+  fibonacci : 3 1 -> = 1
+  emitF : -> 0 0 = 1
+  emitF : -> 3 1 = 1
+
+  fuseAbelian : 0 0 0 0 -> 0 0 = 1
+  fuseAbelian : 0 0 1 3 -> 1 3 = 1
+  fuseAbelian : 0 0 2 2 -> 2 2 = 1
+  fuseAbelian : 0 0 3 1 -> 3 1 = 1
+  fuseAbelian : 1 3 0 0 -> 1 3 = 1
+  fuseAbelian : 1 3 1 3 -> 0 0 = 1
+  fuseAbelian : 1 3 2 2 -> 3 1 = 1
+  fuseAbelian : 1 3 3 1 -> 2 2 = 1
+  fuseAbelian : 2 2 0 0 -> 2 2 = 1
+  fuseAbelian : 2 2 1 3 -> 3 1 = 1
+  fuseAbelian : 2 2 2 2 -> 0 0 = 1
+  fuseAbelian : 2 2 3 1 -> 1 3 = 1
+  fuseAbelian : 3 1 0 0 -> 3 1 = 1
+  fuseAbelian : 3 1 1 3 -> 2 2 = 1
+  fuseAbelian : 3 1 2 2 -> 1 3 = 1
+  fuseAbelian : 3 1 3 1 -> 0 0 = 1
+
+  fuseFib : 0 0 0 0 -> 0 0 = 1
+  fuseFib : 0 0 1 3 -> 1 3 = 1
+  fuseFib : 0 0 2 2 -> 2 2 = 1
+  fuseFib : 0 0 3 1 -> 3 1 = 1
+  fuseFib : 1 3 0 0 -> 1 3 = 1
+  fuseFib : 1 3 1 3 -> 0 0 = 1
+  fuseFib : 1 3 1 3 -> 1 3 = 1
+  fuseFib : 1 3 2 2 -> 3 1 = 1
+  fuseFib : 1 3 3 1 -> 2 2 = 1
+  fuseFib : 1 3 3 1 -> 3 1 = 1
+  fuseFib : 2 2 0 0 -> 2 2 = 1
+  fuseFib : 2 2 1 3 -> 3 1 = 1
+  fuseFib : 2 2 2 2 -> 0 0 = 1
+  fuseFib : 2 2 2 2 -> 2 2 = 1
+  fuseFib : 2 2 3 1 -> 1 3 = 1
+  fuseFib : 2 2 3 1 -> 3 1 = 1
+  fuseFib : 3 1 0 0 -> 3 1 = 1
+  fuseFib : 3 1 1 3 -> 2 2 = 1
+  fuseFib : 3 1 1 3 -> 3 1 = 1
+  fuseFib : 3 1 2 2 -> 1 3 = 1
+  fuseFib : 3 1 2 2 -> 3 1 = 1
+  fuseFib : 3 1 3 1 -> 0 0 = 1
+  fuseFib : 3 1 3 1 -> 1 3 = 1
+  fuseFib : 3 1 3 1 -> 2 2 = 1
+  fuseFib : 3 1 3 1 -> 3 1 = 1
+
+  traceIn : -> 0 0 0 0 = 1
+  traceIn : -> 1 3 1 3 = 1
+  traceIn : -> 2 2 2 2 = 1
+  traceIn : -> 3 1 3 1 = 1
+  traceOut : 0 0 0 0 -> = 1
+  traceOut : 1 3 1 3 -> = 1
+  traceOut : 2 2 2 2 -> = 1
+  traceOut : 3 1 3 1 -> = 1
+
+  one : -> = 1
+  two : -> = 2
+  four : -> = 4
+  five : -> = 5
+  eight : -> = 8
+  fifteen : -> = 15
