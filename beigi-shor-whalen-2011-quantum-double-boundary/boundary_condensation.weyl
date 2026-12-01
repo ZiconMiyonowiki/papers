@@ -1,0 +1,84 @@
+-- S. Beigi, P. W. Shor, and D. Whalen,
+-- "The Quantum Double Model with Boundary: Condensations and Symmetries",
+-- Commun. Math. Phys. 306(3), 663–694 (2011), DOI: 10.1007/s00220-011-1294-x
+-- https://arxiv.org/abs/1006.5479  (arXiv:1006.5479v5)
+--
+-- Mapped paper sections, equations, figures, and theorems:
+--   Sec. 2 (Eqs. 1–6): Drinfeld double D(G), irreps (ā, π), characters, S-matrix, Verlinde fusion, S₃ 8-anyon table.
+--   Sec. 3.1 (Figs. 1–2): Directed square lattice Λ, single-edge operators L₊^g, L₋^g, T₊^h, T₋^h,
+--     bulk vertex operators A_v^g, A_v, plaquette holonomy projector B_p, and bulk Hamiltonian H₀ (H_G).
+--   Sec. 3.2–3.4 (Fig. 3, Eqs. 7–15): Ribbon algebra F_ξ^{h,g} on D(G).
+--   Sec. 4 (Fig. 4, Eqs. 16–20, Prop. 4.1): Untwisted subgroup boundary (K, 1) projectors A_v^K and
+--     T_l^K (= B_s^K on boundary edges), boundary Hamiltonian Hb, total H = H₀ + Hb (H_{G,K}, Eq. 16),
+--     boundary-commuting ribbon algebra C_ξ, and Lagrangian condensation algebra 𝒜(K) (Eq. 19).
+--   Sec. 5 (Figs. 5–7, Eqs. 21–31, Lemma 5.1, Props. 5.1–5.2, Thm. 5.1, Remark 5.4): 2-cocycle
+--     twisted boundaries (K, φ) with φ ∈ H²(K, ℂ×), captured via Ribbon(G) `solve` (including the
+--     nontrivial cocycle boundary A_H^μ on ℤ₂xℤ₂ with [μ] = [1]).
+--   Sec. 6 & App. B (Thm. 6.1, App. B.3): (C, F) duality in S₃; D₄ appears in App. B.3 as Z(a) ≃ D₄ in A₆.
+--
+-- Scope & convention notes:
+--   1. Ribbon index order: BSW Eq. (7) writes F_ξ^{h,g} (delta on 2nd index g); weyl-topo Ribbon(G) writes
+--      F[g, h] (delta on 1st index g). Under F_BSW^{h,g} <-> F[g, h], the algebras are isomorphic.
+--   2. Cylinder GSD: BSW Sec. 7 leaves non-planar surfaces open; `dim ground space on a cylinder with
+--      boundaries K, K′ = Σ_a n_a(K) n_a(K′)` is weylc's topological consistency check of
+--      ⟨χ_{𝒜(K)}, χ_{𝒜(K′)}⟩ extending BSW's half-plane setup.
+--   3. Untwisted vs. twisted boundaries: the lattice gauge_model checks untwisted Sec. 4 boundaries (K, 1),
+--      while Ribbon(G) `solve` recovers Sec. 5 cocycle-twisted boundaries (K, φ).
+--   4. Host environment: Lean 4 (`lake`) is absent on this host, so no `theorem` blocks are included;
+--      claims are verified via weylc's Rust normal-form typing rules (Basis::Rule), exact finite-group
+--      verification across all subgroups of ℤ₂, ℤ₂xℤ₂, S₃, D₄, and Ribbon(G) polynomial `solve`.
+
+model  Kitaev quantum double D(G) with subgroup gapped boundaries and ribbon algebra
+
+given  G : finite group
+given  K : subgroup of G
+given  Λ : oriented square lattice on a half-plane,   ∂Λ : boundary of Λ at y = 0
+given  |g⟩ : basis of ℂ[G] on edges(Λ)                 for g ∈ G
+given  𝒞 : topological order D(G)
+given  a : unknown coefficients of Ribbon(G)
+
+-- Single-edge shift and projector algebra on ℂ[G] (Sec. 3.1)
+define L₊^g ≔ Σ_{h ∈ G} |g h⟩⟨h|
+define L₋^g ≔ Σ_{h ∈ G} |h g⁻¹⟩⟨h|
+define T₊^h ≔ |h⟩⟨h|
+define T₋^h ≔ |h⁻¹⟩⟨h⁻¹|
+
+-- Subgroup-averaged edge projectors on ℂ[G] (Sec. 4)
+define L₊^K ≔ 1/|K| Σ_{k ∈ K} L₊^k
+define L₋^K ≔ 1/|K| Σ_{k ∈ K} L₋^k
+
+-- Bulk vertex gauge transformation, star projector, and plaquette holonomy projector (Sec. 3.1, Fig. 2)
+define A_v^g ≔ ∏_{l out of v} L₊^g_l · ∏_{l into v} L₋^g_l
+define A_v   ≔ 1/|G| Σ_{g ∈ G} A_v^g
+define B_p   ≔ projector onto holonomy(∂p) = 1
+
+-- Boundary K-subgroup vertex and edge projectors on ∂Λ (Sec. 4, Fig. 4, Eq. 16)
+define A_v^K ≔ 1/|K| Σ_{k ∈ K} A_v^k                   for v ∈ vertices(∂Λ)
+define T_l^K ≔ Σ_{k ∈ K} T₊^k_l                        for l ∈ edges(∂Λ)
+
+-- Bulk, boundary, and total Hamiltonians H_{G,K} = H₀ + Hb (Sec. 4, Eq. 16)
+define H₀ ≔ − Σ_{v ∉ ∂Λ} A_v − Σ_p B_p
+define Hb ≔ − Σ_{v ∈ ∂Λ} A_v^K − Σ_{l ∈ ∂Λ} T_l^K
+define H  ≔ H₀ + Hb
+
+-- Representation, unitarity, projector, Hermiticity, and commutation claims (A_v^g first!)
+claim  g ↦ A_v^g : representation of G
+claim  g ↦ L₊^g : representation of G
+claim  g ↦ L₋^g : representation of G
+claim  L₊^g, L₋^g, A_v^g : unitary
+claim  T₊^h, T₋^h, L₊^K, L₋^K, A_v, B_p, A_v^K, T_l^K : projector
+claim  L₊^K, L₋^K, A_v, B_p, A_v^K, T_l^K : hermitian
+claim  all terms of H commute
+
+-- Bulk-boundary Lagrangian condensation (Sec. 4.1, Eq. 19) and cylinder GSD consistency
+claim  ∂Λ condenses 𝒜(K) : Lagrangian algebra of 𝒞
+claim  dim ground space on a cylinder with boundaries K, K′ = Σ_a n_a(K) n_a(K′)
+
+-- Exact finite-group verification across all subgroups (ASCII `x` in ℤ₂xℤ₂; one group per `check`)
+check  all claims for G = ℤ₂, K ∈ subgroups(ℤ₂)
+check  all claims for G = ℤ₂xℤ₂, K ∈ subgroups(ℤ₂xℤ₂)
+check  all claims for G = S₃, K ∈ subgroups(S₃)
+check  all claims for G = D₄, K ∈ subgroups(D₄)
+
+-- Ribbon(G) Lagrangian boundary classification modulo G-conjugation (Secs. 4–5)
+solve for a such that  a a = a,  a Ω = Ω,  S[a] = a,  T[a] = a   modulo G   for G ∈ {ℤ₂, ℤ₃, ℤ₄, ℤ₂xℤ₂, S₃}
