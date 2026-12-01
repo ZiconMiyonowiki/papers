@@ -1,0 +1,69 @@
+-- Sergey B. Bravyi & Alexei Yu. Kitaev, Quantum codes on a lattice with boundary (1998), pp. 1–6.
+-- https://arxiv.org/abs/quant-ph/9811052  (arXiv:quant-ph/9811052v1)
+-- Note: The paper has no numbered sections; references map to pp. 1–6, Eqs. (1)–(5), and Figs. 1–4.
+-- Terminology equivalence: Bravyi–Kitaev's x-boundary V (free ends of primal lattice L) corresponds
+-- to the rough / {1, e}-condensing boundary; the z-boundary V* (free ends of dual lattice L*)
+-- corresponds to the smooth / {1, m}-condensing boundary.
+-- Geometry & scope note: weylc represents 2D boundaries on a square-lattice cylinder Λ
+-- (periodic in x, open in y ∈ [0, W]) with rough/x-boundary ∂Λ at y = 0 (dangling edges d_i) and
+-- smooth/z-boundary ∂top at y = W. On this cylinder (one x-boundary, one z-boundary), relative
+-- homology gives H₁(cyl, V, ℤ₂) = 0 and GSD = 1, whereas Bravyi–Kitaev's 4-segment planar n × m
+-- rectangle has GSD = 2 with d = min{n + 1, m + 1} and the k + k boundary disk has GSD = 2^{k − 1}.
+-- Weyl extensions: the gauge ℤ₂ / boundary terms combinator synthesis, KW(∂Λ) boundary
+-- Kramers–Wannier duality, and D(ℤ₂) ⊠ D(ℤ₂) anyon-condensation quotient are Weyl-level
+-- extensions grounded in the paper's rigid-boundary TQO discussion (pp. 5–6).
+model  Bravyi-Kitaev surface code with x-boundary and z-boundary
+
+given  Λ    : square lattice on a cylinder (circumference L, height W)
+given  ∂Λ   : boundary of Λ at y = 0 with dangling edges d_i
+given  ∂top : smooth termination of Λ at y = W
+given  σ    : qubit on edges(Λ)
+given  J    : positive integer
+given  x    : small parameter
+
+-- Bulk star and plaquette stabilizers (Eq. 1, pp. 1–2; 3-leg stars at ∂top, Fig. 2, p. 3)
+-- and 3-edge incomplete plaquettes at the x-boundary ∂Λ (Fig. 2, p. 3).
+define A_v ≔ ∏_{l ∋ v} σˣ_l                    for v ∈ vertices(Λ)
+define B_p ≔ ∏_{l ∈ ∂p} σᶻ_l                   for p ∈ plaquettes(Λ)
+define P_i ≔ σᶻ_{d_i} σᶻ_{h_i} σᶻ_{d_{i+1}}      for i ∈ cells(∂Λ)
+
+given  𝒞 : topological order D(ℤ₂)
+           with  e ↔ A_v = −1,   m ↔ B_p = −1 or P_i = −1
+
+-- Explicit stabilizer Hamiltonian H₀ and boundary operators (Eqs. 1–2, pp. 1–2, 5–6).
+define R_exp ≔ Σ_i P_i
+define S_exp ≔ Σ_i σˣ_{d_i}
+define H₀    ≔ − J Σ_v A_v − J Σ_p B_p − Σ_i P_i
+
+-- Exact stabilizer algebra, syndrome detection, and conservation (pp. 2–4).
+claim  H₀ : Hermitian, local
+claim  [A_v, B_p] = 0   and   [A_v, P_i] = 0   and   [B_p, P_i] = 0
+claim  [A_v, σᶻ_{h_v}]₊ = 0   and   [B_p, σˣ_{h_p}]₊ = 0
+claim  [P_i, σˣ_{d_i}]₊ = 0   and   [P_i, σˣ_{h_i}]₊ = 0   and   [P_i, σˣ_{d_{i+1}}]₊ = 0
+claim  H₀ conserves A_v, B_p, P_i
+
+-- Rigid-boundary anyon condensation on the x-boundary ∂Λ and z-boundary ∂top (pp. 5–6).
+claim  ∂Λ condenses {1, e}     at fixed point of H₀
+claim  ∂top condenses {1, m}   at fixed point of H₀
+
+-- Combinator construction of bulk D(ℤ₂) gauge theory, dual boundary terminations, and equivalence
+-- to explicit stabilizers (Weyl extension grounded in pp. 5–6).
+define bulk   ≔ gauge ℤ₂ in (J · paramagnet on vertices(Λ)) with flux energy J
+define R      ≔ boundary terms of bulk at ∂Λ condensing {1, e}
+define S      ≔ boundary terms of bulk at ∂Λ condensing {1, m}
+define T_top  ≔ boundary terms of bulk at ∂top condensing {1, m}
+define H_comb ≔ bulk − R + T_top
+define H_m    ≔ bulk − S
+
+claim  R = R_exp
+claim  S = S_exp
+claim  H_comb = H₀
+claim  H_m conserves A_v, B_p
+claim  ∂Λ condenses {1, m}     at fixed point of H_m
+claim  ∂top condenses {1, m}   at fixed point of H_m
+
+-- Weyl boundary Kramers–Wannier duality on ∂Λ and topological-order condensation quotient.
+claim  dual of (R + x S) under KW(∂Λ) = S + x R
+
+define 𝒟 ≔ condense {1, e₁e₂} in D(ℤ₂) ⊠ D(ℤ₂)
+claim  𝒟 = D(ℤ₂)
