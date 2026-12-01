@@ -1,0 +1,114 @@
+-- P. Fendley, Strong zero modes and eigenstate phase transitions in the XYZ/interacting Majorana chain,
+-- J. Phys. A: Math. Theor. 49 (2016) 30LT01, arXiv:1512.03441.
+-- https://arxiv.org/abs/1512.03441
+--
+-- Mapped sections and equations on a 5-site open chain (Jordan-Wigner Convention A):
+--   * "The XYZ chain", Eq. (1): H = V + T with Jz, Jy quadratic and Jx quartic Majorana couplings;
+--     global fermion parity P = D_x = prod_{j=1}^5 (-i a_j b_j) = prod_{j=1}^5 (1 - 2 c†_j c_j).
+--   * "Strong zero mode for J_x = 0", Eq. (4): exact free-fermion zero mode on odd L = 5,
+--     denominator-cleared by Jz^2, commuting exactly with H_free and squaring to a scalar.
+--   * "Strong zero mode by iteration", Eqs. (5)-(8) and Eq. (3): iterative orders Phi_0, Phi_1, Phi_2
+--     (denominator-cleared by Jz^2), exact order-by-order cancellation [V, Phi_0] = 0,
+--     [T, Phi_0] + [V, Phi_1] = 0, [T, Phi_1] + [V, Phi_2] = 0, and the role of the + X Y sigma^z_2
+--     modification in cancelling the O(Jz^2 Jx Jy) off-diagonal term in Phi^2.
+--   * "Psi as a symmetry operator", Eq. (2): exact non-perturbative fixed-boundary SZM Psi_L4
+--     (L = 4 bulk sites with fixed sigma^z_4 sigma^z_5 boundary coupling on site 5, denominator-cleared
+--     by Jz^8), satisfying [H_fixed, Psi_L4] = 0, [P, Psi_L4]_+ = 0, and Psi_L4† = Psi_L4.
+--
+-- Scope & modeling notes:
+--   * Finite open chain of N = 5 sites; Majorana operators a_j, b_j (a_j^2 = b_j^2 = 1) are encoded
+--     via 5 complex fermion modes c_j so CAR/parity normal ordering stays compact (2^N parity terms).
+--   * All rational coupling factors 1 / Jz^k are cleared by multiplying through by Jz^2 (iterative
+--     sector & free-fermion limit) or Jz^8 (exact L = 4 fixed-boundary symmetry).
+model  Fendley (2016): strong zero modes in the XYZ / interacting Majorana chain
+
+given  Λ : open chain of 5 sites
+given  c : fermion on vertices(Λ)
+given  Jx, Jy, Jz : real number
+
+-- Majorana operators (Jordan-Wigner Convention A: sigma^x_j = -i a_j b_j = 1 - 2 c†_j c_j)
+define a₁ ≔ c_1 + c†_1
+define a₂ ≔ c_2 + c†_2
+define a₃ ≔ c_3 + c†_3
+define a₄ ≔ c_4 + c†_4
+define a₅ ≔ c_5 + c†_5
+define b₁ ≔ −i (c_1 − c†_1)
+define b₂ ≔ −i (c_2 − c†_2)
+define b₃ ≔ −i (c_3 − c†_3)
+define b₄ ≔ −i (c_4 − c†_4)
+define b₅ ≔ −i (c_5 − c†_5)
+
+-- Global fermion parity P = D_x = prod_{j=1}^5 (1 - 2 c†_j c_j)
+define P ≔ (1 − 2 c†_1 c_1) (1 − 2 c†_2 c_2) (1 − 2 c†_3 c_3) (1 − 2 c†_4 c_4) (1 − 2 c†_5 c_5)
+
+-- Eq. (1): XYZ / interacting Majorana chain H = V + T
+define V ≔ −i Jz (b₁ a₂ + b₂ a₃ + b₃ a₄ + b₄ a₅)
+define T_y ≔ i Jy (a₁ b₂ + a₂ b₃ + a₃ b₄ + a₄ b₅)
+define T_x ≔ −Jx (a₁ b₁ a₂ b₂ + a₂ b₂ a₃ b₃ + a₃ b₃ a₄ b₄ + a₄ b₄ a₅ b₅)
+define T ≔ T_y + T_x
+define H ≔ V + T
+define H_free ≔ V + T_y
+
+-- Majorana CAR & parity identities
+claim  a₁ a₁ = 1
+claim  b₁ b₁ = 1
+claim  a₅ a₅ = 1
+claim  b₅ b₅ = 1
+claim  [a₁, b₁]₊ = 0
+claim  [a₁, a₂]₊ = 0
+claim  −i a₁ b₁ = 1 − 2 c†_1 c_1
+claim  P : Hermitian
+claim  P P = 1
+claim  V : Hermitian
+claim  T : Hermitian
+claim  H : Hermitian
+claim  [H, P] = 0
+
+-- Eq. (4): Free-fermion limit (Jx = 0), exact SZM on odd L = 5 (cleared by Jz^2)
+define Psi_free ≔ Jz² a₁ − Jz Jy a₃ + Jy² a₅
+
+claim  Psi_free† = Psi_free
+claim  [P, Psi_free]₊ = 0
+claim  [H_free, Psi_free] = 0
+claim  Psi_free Psi_free = (Jz⁴ + Jz² Jy² + Jy⁴) * 1
+
+-- Eqs. (5)-(8): Perturbative iterative SZM up to order 2 (cleared by Jz^2)
+define Phi0 ≔ Jz² a₁
+define Phi1 ≔ −Jz Jy a₃ − i Jz Jx b₁ a₂ a₃
+define Phi2_tilde ≔ i Jx Jy a₂ b₂ a₄ − i Jx Jy b₁ a₃ a₄ + Jy² a₅ + i Jx Jy b₃ a₄ a₅ + i Jx Jy b₁ a₂ a₅ − Jx² b₁ a₂ b₃ a₄ a₅
+define sz2_op ≔ −i a₁ b₁ a₂
+define Phi2_mod ≔ Jx Jy sz2_op
+define Phi2 ≔ Phi2_tilde + Phi2_mod
+define Phi ≔ Phi0 + Phi1 + Phi2
+
+-- Order-by-order commutator cancellation and parity-odd Hermiticity
+claim  [V, Phi0] = 0
+claim  [T, Phi0] + [V, Phi1] = 0
+claim  [T, Phi1] + [V, Phi2_tilde] = 0
+claim  [V, sz2_op] = 0
+claim  [T, Phi1] + [V, Phi2] = 0
+claim  [H, Phi] = [T, Phi2]
+claim  Phi† = Phi
+claim  [P, Phi]₊ = 0
+
+-- Eq. (3) perturbative check: Phi2_mod cancels the O(Jz^2 Jx Jy) off-diagonal term in Phi^2
+claim  Phi0 Phi0 = Jz⁴ * 1
+claim  [Phi0, Phi1]₊ = 0
+claim  Phi1 Phi1 + [Phi0, Phi2_tilde]₊ = Jz² (Jx² + Jy²) * 1 + 2 i Jx Jy Jz² b₁ a₂
+claim  Phi1 Phi1 + [Phi0, Phi2]₊ = Jz² (Jx² + Jy²) * 1
+
+-- Sec. "Psi as a symmetry operator", Eq. (2): exact finite-chain symmetry for L = 4 with fixed site-5 boundary
+define T_13 ≔ i Jy (a₁ b₂ + a₂ b₃ + a₃ b₄) − Jx (a₁ b₁ a₂ b₂ + a₂ b₂ a₃ b₃ + a₃ b₃ a₄ b₄)
+define H_fixed ≔ V + T_13
+
+define Psi_b1 ≔ Jz⁸ a₁
+define Psi_b2 ≔ −i Jx Jy Jz⁶ a₁ b₁ a₂
+define Psi_b3 ≔ (−Jy Jz⁷ + Jx² Jy Jz⁵) a₃ + (−i Jx Jz⁷ + i Jx Jy² Jz⁵) b₁ a₂ a₃ − Jx² Jy² Jz⁴ a₁ b₁ a₂ b₂ a₃
+define Psi_b4 ≔ (i Jx Jy² Jz⁵ − i Jx³ Jy² Jz³) a₁ b₁ a₄ + (i Jx Jy Jz⁶ − i Jx³ Jy Jz⁴) a₂ b₂ a₄ + (−i Jx Jy Jz⁶ + i Jx Jy³ Jz⁴) b₁ a₃ a₄ + (−Jx² Jy Jz⁵ + Jx² Jy³ Jz³) a₁ b₁ b₂ a₃ a₄ + (i Jx Jy² Jz⁵ − i Jx³ Jy² Jz³) a₃ b₃ a₄ + (−Jx² Jy Jz⁵ + Jx² Jy³ Jz³) b₁ a₂ a₃ b₃ a₄ + i Jx³ Jy³ Jz² a₁ b₁ a₂ b₂ a₃ b₃ a₄
+define Psi_b5_a ≔ (Jy² Jz⁶ − 2 Jx² Jy² Jz⁴ + Jx⁴ Jy² Jz²) a₅ + (i Jx Jy Jz⁶ − i Jx Jy³ Jz⁴ − i Jx³ Jy Jz⁴ + i Jx³ Jy³ Jz²) b₁ a₂ a₅ + (Jx² Jy³ Jz³ − Jx⁴ Jy³ Jz) a₁ b₁ a₂ b₂ a₅ + (Jx² Jy² Jz⁴ − Jx⁴ Jy² Jz²) a₁ b₁ a₃ b₃ a₅ + (Jx² Jy Jz⁵ − Jx⁴ Jy Jz³) a₂ b₂ a₃ b₃ a₅ + (−i Jx Jy² Jz⁵ + i Jx Jy⁴ Jz³) b₁ a₄ a₅ + (−Jx² Jy² Jz⁴ + Jx² Jy⁴ Jz²) a₁ b₁ b₂ a₄ a₅
+define Psi_b5_b ≔ (i Jx Jy Jz⁶ − i Jx Jy³ Jz⁴ − i Jx³ Jy Jz⁴ + i Jx³ Jy³ Jz²) b₃ a₄ a₅ + (−Jx² Jz⁶ + 2 Jx² Jy² Jz⁴ − Jx² Jy⁴ Jz²) b₁ a₂ b₃ a₄ a₅ + (i Jx³ Jy² Jz³ − i Jx³ Jy⁴ Jz) a₁ b₁ a₂ b₂ b₃ a₄ a₅ + (Jx² Jy³ Jz³ − Jx⁴ Jy³ Jz) a₁ b₁ a₄ b₄ a₅ + (Jx² Jy² Jz⁴ − Jx⁴ Jy² Jz²) a₂ b₂ a₄ b₄ a₅ + (−Jx² Jy² Jz⁴ + Jx² Jy⁴ Jz²) b₁ a₃ a₄ b₄ a₅ + (i Jx³ Jy² Jz³ − i Jx³ Jy⁴ Jz) a₁ b₁ b₂ a₃ a₄ b₄ a₅ + (Jx² Jy³ Jz³ − Jx⁴ Jy³ Jz) a₃ b₃ a₄ b₄ a₅ + (i Jx³ Jy² Jz³ − i Jx³ Jy⁴ Jz) b₁ a₂ a₃ b₃ a₄ b₄ a₅ + Jx⁴ Jy⁴ a₁ b₁ a₂ b₂ a₃ b₃ a₄ b₄ a₅
+define Psi_L4 ≔ Psi_b1 + Psi_b2 + Psi_b3 + Psi_b4 + Psi_b5_a + Psi_b5_b
+
+claim  Psi_L4† = Psi_L4
+claim  [P, Psi_L4]₊ = 0
+claim  [H_fixed, Psi_L4] = 0
