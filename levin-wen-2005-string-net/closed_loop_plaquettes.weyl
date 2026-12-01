@@ -1,0 +1,60 @@
+-- M. Levin and X.-G. Wen, String-net condensation (2005), Sec. VI A,
+-- Eqs. (37)–(40) and Fig. 12, https://arxiv.org/abs/cond-mat/0404617
+-- Two neighboring honeycomb hexagons, sharing edge 1:
+-- p has cyclic edges 1,2,3,4,5,6 and q has 1,7,8,9,10,11.
+-- Legs 12–15 and 16–19 leave the other four corners of p and q.
+-- The chain supplies link labels. The vertex operators specify the graph.
+model  Levin-Wen closed-loop string nets on two adjacent hexagons
+
+given  Λ : open chain of 19 sites
+given  σ : qubit on vertices(Λ)
+
+-- A string occupies a link when σˣ = −1. The vertex constraint is even parity.
+define Qa ≔ (1 + σˣ_1 σˣ_2 σˣ_7) / 2
+define Qb ≔ (1 + σˣ_1 σˣ_6 σˣ_11) / 2
+define Qc ≔ (1 + σˣ_2 σˣ_3 σˣ_12) / 2
+define Qd ≔ (1 + σˣ_3 σˣ_4 σˣ_13) / 2
+define Qe ≔ (1 + σˣ_4 σˣ_5 σˣ_14) / 2
+define Qf ≔ (1 + σˣ_5 σˣ_6 σˣ_15) / 2
+define Qg ≔ (1 + σˣ_7 σˣ_8 σˣ_16) / 2
+define Qh ≔ (1 + σˣ_8 σˣ_9 σˣ_17) / 2
+define Qi ≔ (1 + σˣ_9 σˣ_10 σˣ_18) / 2
+define Qj ≔ (1 + σˣ_10 σˣ_11 σˣ_19) / 2
+define Pp ≔ Qa Qb Qc Qd Qe Qf
+define Pq ≔ Qa Qb Qg Qh Qi Qj
+
+define Zp ≔ σᶻ_1 σᶻ_2 σᶻ_3 σᶻ_4 σᶻ_5 σᶻ_6
+define Zq ≔ σᶻ_1 σᶻ_7 σᶻ_8 σᶻ_9 σᶻ_10 σᶻ_11
+
+-- f(X) = i^((1−X)/2) contributes i on each occupied exterior leg.
+define Fp ≔ ((1 + i + (1 − i) σˣ_7) / 2) ((1 + i + (1 − i) σˣ_11) / 2) ((1 + i + (1 − i) σˣ_12) / 2) ((1 + i + (1 − i) σˣ_13) / 2) ((1 + i + (1 − i) σˣ_14) / 2) ((1 + i + (1 − i) σˣ_15) / 2)
+define Fq ≔ ((1 + i + (1 − i) σˣ_2) / 2) ((1 + i + (1 − i) σˣ_6) / 2) ((1 + i + (1 − i) σˣ_16) / 2) ((1 + i + (1 − i) σˣ_17) / 2) ((1 + i + (1 − i) σˣ_18) / 2) ((1 + i + (1 − i) σˣ_19) / 2)
+define Lp ≔ Zp Fp Pp
+define Lq ≔ Zq Fq Pq
+
+-- The sign of d₁ in Eq. (38) selects the two condensates.
+define BpGauge ≔ (Pp + Zp Pp) / 2
+define BqGauge ≔ (Pq + Zq Pq) / 2
+define BpSemion ≔ (Pp − Lp) / 2
+define BqSemion ≔ (Pq − Lq) / 2
+
+define Qtotal ≔ Qa + Qb + Qc + Qd + Qe + Qf + Qg + Qh + Qi + Qj
+define HGauge ≔ −Qtotal − BpGauge − BqGauge
+define HSemion ≔ −Qtotal − BpSemion − BqSemion
+
+-- With empty exterior legs Fp = 1. The two closed-loop phases select
+-- opposite eigenvalues of Zp in this block, as in the sign rule (36).
+define EmptyP ≔ ((1 + σˣ_7) / 2) ((1 + σˣ_11) / 2) ((1 + σˣ_12) / 2) ((1 + σˣ_13) / 2) ((1 + σˣ_14) / 2) ((1 + σˣ_15) / 2)
+
+claim Pp Pp = Pp
+claim Fp Fp Pp = Pp
+claim Lp Lp = Pp
+claim BpGauge BpGauge = BpGauge
+claim BpSemion BpSemion = BpSemion
+claim (BpGauge + BpSemion) EmptyP = Pp EmptyP
+claim BpGauge† = BpGauge
+claim BpSemion† = BpSemion
+claim [Qa, BpSemion] = 0
+claim [Qg, BpSemion] = 0
+claim [BpGauge, BqGauge] = 0
+claim [BpSemion, BqSemion] = 0

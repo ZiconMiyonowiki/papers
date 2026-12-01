@@ -1,0 +1,57 @@
+# M. Levin and X.-G. Wen, String-net condensation (2005), Sec. VI B and
+# Appendix C, Eqs. (10), (50) and (C3), https://arxiv.org/abs/cond-mat/0404617
+# This is the regular fusion representation of loop insertion M_s in
+# Appendix C. The vacuum and type-1 basis vectors are encoded as the neutral
+# pairs 1 1 and τ τ. The magnetic projector is (M_0 + φ M_τ)/(1 + φ²).
+theory FibonacciLoopProjector
+object Edge
+generator insertTau : Edge Edge -> Edge Edge
+generator fuseTwoTau : Edge Edge -> Edge Edge
+generator condensate : Edge Edge -> Edge Edge
+generator vacuumMode : -> Edge Edge
+generator fluxMode : -> Edge Edge
+generator vacuumFunctional : Edge Edge ->
+generator phi : ->
+generator otherRoot : ->
+
+# τ × τ = 1 + τ. In the regular representation each column gives the
+# fusion channels from the corresponding incoming loop label.
+rule loop_fusion : insertTau ; insertTau = fuseTwoTau
+rule vacuum_eigenvalue : vacuumMode ; insertTau = phi ; vacuumMode
+rule flux_eigenvalue : fluxMode ; insertTau = otherRoot ; fluxMode
+rule projector_factorization : vacuumFunctional ; vacuumMode = condensate
+rule vacuum_normalization : vacuumMode ; vacuumFunctional = 1
+
+theorem magnetic_projector : condensate ; condensate = condensate by projector_factorization, vacuum_normalization
+theorem condensed_mode_survives : vacuumMode ; condensate = vacuumMode by projector_factorization, vacuum_normalization
+
+instance loop_channels in fibonacci
+  Edge = 1 + τ
+
+  insertTau : 1 1 -> τ τ = 1
+  insertTau : τ τ -> 1 1 = 1
+  insertTau : τ τ -> τ τ | 1 = 1
+
+  fuseTwoTau : 1 1 -> 1 1 = 1
+  fuseTwoTau : 1 1 -> τ τ = 1
+  fuseTwoTau : τ τ -> 1 1 = 1
+  fuseTwoTau : τ τ -> τ τ | 1 = 2
+
+  # z = exp(iπ/5), so φ = z + z^-1 and φ² = 1 + φ.
+  phi : -> = z + z^-1
+  otherRoot : -> = 1 - z - z^-1
+
+  vacuumMode : -> 1 1 = 1
+  vacuumMode : -> τ τ = z + z^-1
+  fluxMode : -> 1 1 = z + z^-1
+  fluxMode : -> τ τ = -1
+
+  # (1, φ)/(1 + φ²) is the normalized left eigenvector of M_τ.
+  vacuumFunctional : 1 1 -> = 3/5 - 1/5*z - 1/5*z^-1
+  vacuumFunctional : τ τ -> = -1/5 + 2/5*z + 2/5*z^-1
+
+  # Entries obtained independently from the weighted loop sum.
+  condensate : 1 1 -> 1 1 = 3/5 - 1/5*z - 1/5*z^-1
+  condensate : 1 1 -> τ τ = -1/5 + 2/5*z + 2/5*z^-1
+  condensate : τ τ -> 1 1 = -1/5 + 2/5*z + 2/5*z^-1
+  condensate : τ τ -> τ τ | 1 = 2/5 + 1/5*z + 1/5*z^-1
