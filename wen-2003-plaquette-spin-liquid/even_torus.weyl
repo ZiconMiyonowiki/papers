@@ -1,0 +1,72 @@
+-- Xiao-Gang Wen, Phys. Rev. Lett. 90, 016803 (2003), arXiv:quant-ph/0205004.
+-- https://arxiv.org/abs/quant-ph/0205004, Eq. (14) and Physical properties, p. 4.
+model  Wen plaquette Hamiltonian on the 4 by 4 torus
+
+given  Λ : square lattice on a torus (circumference 4, height 4)
+given  σ : qubit on vertices(Λ)
+given  g : real number
+
+-- Vertices have row-major labels s(x,y) = 4 y + x + 1, with both axes periodic.
+-- Pxy is Y at (x,y) and (x+1,y+1), X at (x+1,y) and (x,y+1).
+define P00 ≔ σʸ_1 σˣ_2 σʸ_6 σˣ_5
+define P10 ≔ σʸ_2 σˣ_3 σʸ_7 σˣ_6
+define P20 ≔ σʸ_3 σˣ_4 σʸ_8 σˣ_7
+define P30 ≔ σʸ_4 σˣ_1 σʸ_5 σˣ_8
+define P01 ≔ σʸ_5 σˣ_6 σʸ_10 σˣ_9
+define P11 ≔ σʸ_6 σˣ_7 σʸ_11 σˣ_10
+define P21 ≔ σʸ_7 σˣ_8 σʸ_12 σˣ_11
+define P31 ≔ σʸ_8 σˣ_5 σʸ_9 σˣ_12
+define P02 ≔ σʸ_9 σˣ_10 σʸ_14 σˣ_13
+define P12 ≔ σʸ_10 σˣ_11 σʸ_15 σˣ_14
+define P22 ≔ σʸ_11 σˣ_12 σʸ_16 σˣ_15
+define P32 ≔ σʸ_12 σˣ_9 σʸ_13 σˣ_16
+define P03 ≔ σʸ_13 σˣ_14 σʸ_2 σˣ_1
+define P13 ≔ σʸ_14 σˣ_15 σʸ_3 σˣ_2
+define P23 ≔ σʸ_15 σˣ_16 σʸ_4 σˣ_3
+define P33 ≔ σʸ_16 σˣ_13 σʸ_1 σˣ_4
+
+define H_even ≔ P00 + P20 + P11 + P31 + P02 + P22 + P13 + P33
+define H_odd ≔ P10 + P30 + P01 + P21 + P12 + P32 + P03 + P23
+define H ≔ g (H_even + H_odd)
+define Tx_H ≔ g (P10 + P20 + P30 + P00 + P11 + P21 + P31 + P01 + P12 + P22 + P32 + P02 + P13 + P23 + P33 + P03)
+
+-- Translating the entire torus preserves the Hamiltonian and swaps plaquette colors.
+claim  H† = H
+claim  Tx_H = H
+claim  P00 P00 = 1
+claim  [P00, P10] = 0 and [P00, P01] = 0 and [P00, P11] = 0 and [P00, P13] = 0
+
+-- Product relations are signed operator identities on the physical spins.
+claim  P00 P20 P11 P31 P02 P22 P13 P33 = 1
+claim  P10 P30 P01 P21 P12 P32 P03 P23 = 1
+
+-- In a product relation, the Z coordinate of its Pauli word at a vertex
+-- equates the selection bits on the southwest/northeast plaquettes.
+-- The X coordinate then equates the northwest/southeast pair. The two
+-- diagonal steps connect each color, so the two identities give rank 14.
+-- The H = g Σ F spectrum has even negative parity in each color, and
+-- multiplicity 2^(16−14) = 4 per allowed syndrome. Both signs of g
+-- attain -16|g|, with the signs of all plaquette fluxes reversed.
+
+-- A single X is a length-one diagonal string. Its translated image
+-- flips the adjacent pair of the opposite color (e ↔ m). A Y on
+-- the same spin creates a pair of the other color and crosses it once.
+define E ≔ σˣ_1
+define Tx_E ≔ σˣ_2
+define M ≔ σʸ_1
+claim  E H E = H − 2 g (P00 + P33)
+claim  Tx_E H Tx_E = H − 2 g (P10 + P03)
+claim  M H M = H − 2 g (P30 + P03)
+claim  [E, M]₊ = 0
+
+-- Closed strings of alternating X and Y wrap the two cycles.
+-- On moving the horizontal loop one step in x the species is exchanged.
+define Wx_e ≔ σˣ_1 σʸ_2 σˣ_3 σʸ_4
+define Wx_m ≔ σʸ_1 σˣ_2 σʸ_3 σˣ_4
+define Wy_e ≔ σˣ_1 σʸ_5 σˣ_9 σʸ_13
+define Wy_m ≔ σʸ_1 σˣ_5 σʸ_9 σˣ_13
+define Tx_Wx_e ≔ σˣ_2 σʸ_3 σˣ_4 σʸ_1
+claim  Tx_Wx_e = Wx_m
+claim  [H, Wx_e] = 0 and [H, Wx_m] = 0 and [H, Wy_e] = 0 and [H, Wy_m] = 0
+claim  [Wx_e, Wy_m]₊ = 0 and [Wx_m, Wy_e]₊ = 0
+claim  [Wx_e, Wy_e] = 0 and [Wx_m, Wy_m] = 0 and [Wx_e, Wx_m] = 0 and [Wy_e, Wy_m] = 0

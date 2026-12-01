@@ -1,0 +1,82 @@
+-- Xiao-Gang Wen, Phys. Rev. Lett. 90, 016803 (2003), https://arxiv.org/abs/quant-ph/0205004.
+-- Eqs. (3), (7)–(12), (14) on a single plaquette ordered southwest, southeast, northeast, northwest.
+model  Wen plaquette 4-Majorana representation
+
+given  Λ : open chain of 4 sites
+given  c, d : fermion on vertices(Λ)
+
+-- Eq. (11): c_k = (λ₁ + i λ₃)/2, d_k = (λ₂ + i λ₄)/2
+define λ1_1 ≔ c_1 + c†_1
+define λ1_2 ≔ c_2 + c†_2
+define λ1_3 ≔ c_3 + c†_3
+define λ1_4 ≔ c_4 + c†_4
+
+define λ2_1 ≔ d_1 + d†_1
+define λ2_2 ≔ d_2 + d†_2
+define λ2_3 ≔ d_3 + d†_3
+define λ2_4 ≔ d_4 + d†_4
+
+define λ3_1 ≔ −i (c_1 − c†_1)
+define λ3_2 ≔ −i (c_2 − c†_2)
+define λ3_3 ≔ −i (c_3 − c†_3)
+define λ3_4 ≔ −i (c_4 − c†_4)
+
+define λ4_1 ≔ −i (d_1 − d†_1)
+define λ4_2 ≔ −i (d_2 − d†_2)
+define λ4_3 ≔ −i (d_3 − d†_3)
+define λ4_4 ≔ −i (d_4 − d†_4)
+
+-- Eq. (8): link operators U_{ij}
+define U₁₂ ≔ λ1_1 λ3_2
+define U₂₃ ≔ λ2_2 λ4_3
+define U₃₄ ≔ −λ3_3 λ1_4
+define U₄₁ ≔ −λ4_4 λ2_1
+
+-- Eq. (9): plaquette flux operator F_p
+define F_maj ≔ U₁₂ U₂₃ U₃₄ U₄₁
+
+-- Local Z2 gauge operators D_k = (-1)^{n_{1,k} + n_{2,k}} = λ_{1,k} λ_{2,k} λ_{3,k} λ_{4,k}
+define D₁ ≔ (1 − 2 c†_1 c_1) (1 − 2 d†_1 d_1)
+define D₂ ≔ (1 − 2 c†_2 c_2) (1 − 2 d†_2 d_2)
+define D₃ ≔ (1 − 2 c†_3 c_3) (1 − 2 d†_3 d_3)
+define D₄ ≔ (1 − 2 c†_4 c_4) (1 − 2 d†_4 d_4)
+
+claim  D₁ = λ1_1 λ2_1 λ3_1 λ4_1
+claim  λ1_1 λ1_1 = 1
+claim  [λ1_1, λ2_1]₊ = 0
+claim  U₁₂ U₁₂ = −1
+claim  U₁₂† = −U₁₂
+claim  [U₁₂, U₂₃] = 0
+claim  [U₂₃, U₃₄] = 0
+claim  [U₃₄, U₄₁] = 0
+claim  [U₄₁, U₁₂] = 0
+claim  F_maj : Hermitian
+claim  F_maj F_maj = 1
+claim  [U₁₂, F_maj] = 0
+claim  [D₁, F_maj] = 0
+claim  [D₂, F_maj] = 0
+claim  [D₃, F_maj] = 0
+claim  [D₄, F_maj] = 0
+claim  [D₁, U₁₂]₊ = 0
+claim  [D₂, U₁₂]₊ = 0
+
+-- Physical subspace projection (Eq. 12) and spin-1/2 hard-core boson mapping (Eqs. 3, 14)
+define Π₁ ≔ (1 + D₁) / 2
+define Π₂ ≔ (1 + D₂) / 2
+define Π₃ ≔ (1 + D₃) / 2
+define Π₄ ≔ (1 + D₄) / 2
+define Π  ≔ Π₁ Π₂ Π₃ Π₄
+
+define b₁ ≔ c_1 d_1
+define b₂ ≔ c_2 d_2
+define b₃ ≔ c_3 d_3
+define b₄ ≔ c_4 d_4
+
+define τy₁ ≔ i (b₁ − b₁†)
+define τx₂ ≔ b₂ + b₂†
+define τy₃ ≔ i (b₃ − b₃†)
+define τx₄ ≔ b₄ + b₄†
+
+claim  τy₁ = i λ1_1 λ2_1 Π₁
+claim  τx₂ = i λ1_2 λ4_2 Π₂
+claim  F_maj Π = τy₁ τx₂ τy₃ τx₄
