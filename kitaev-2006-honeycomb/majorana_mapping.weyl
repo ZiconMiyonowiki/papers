@@ -1,0 +1,40 @@
+-- A. Kitaev, Anyons in an exactly solved model and beyond (2006), section 2.
+-- https://arxiv.org/abs/cond-mat/0506438
+-- One trivalent honeycomb vertex and its three neighbors, labeled 1 through 4.
+-- The chain declaration supplies site labels; the explicit bonds define the star.
+-- D = +1 selects physical states in the enlarged four-Majorana space at site 1.
+model  Honeycomb spin representation and static link variables
+
+given  Λ : open chain of 4 sites
+given  ξ, η, ζ, γ : Majorana on vertices(Λ)
+given  Jx, Jy, Jz : real number
+
+define sx ≔ i ξ_1 γ_1
+define sy ≔ i η_1 γ_1
+define sz ≔ i ζ_1 γ_1
+define D ≔ ξ_1 η_1 ζ_1 γ_1
+define Π ≔ (1 + D) / 2
+define ux ≔ i ξ_1 ξ_2
+define uy ≔ i η_1 η_3
+define uz ≔ i ζ_1 ζ_4
+define H_spin ≔ −Jx sx (i ξ_2 γ_2) − Jy sy (i η_3 γ_3) − Jz sz (i ζ_4 γ_4)
+define H ≔ i Jx ux γ_1 γ_2 + i Jy uy γ_1 γ_3 + i Jz uz γ_1 γ_4
+
+claim  D : Hermitian
+claim  D D = 1
+claim  Π Π = Π
+claim  D Π = Π
+claim  sx sx = 1
+claim  sx sy Π = i sz Π
+claim  sy sz Π = i sx Π
+claim  sz sx Π = i sy Π
+claim  H : Hermitian
+claim  H_spin = H
+claim  [D, H] = 0
+claim  ux ux = 1
+claim  [ux, uy] = 0
+claim  [ux, uz] = 0
+claim  [ux, H] = 0
+claim  [uy, H] = 0
+claim  [uz, H] = 0
+claim  [D, ux]₊ = 0
