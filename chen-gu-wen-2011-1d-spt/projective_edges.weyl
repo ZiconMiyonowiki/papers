@@ -1,0 +1,60 @@
+-- Xie Chen, Zheng-Cheng Gu, and Xiao-Gang Wen, Phys. Rev. B 83, 035107 (2011).
+-- https://arxiv.org/abs/1008.3745
+-- Sec. IV A, Eq. (14), and App. C: on-site linear symmetry splits into virtual
+-- projective factors of inverse H² classes at the MPS fixed point.
+-- The π rotations about x and z generate the subgroup ℤ₂ × ℤ₂ of SO(3).
+-- Their lifts distinguish the two SO(3) classes on a two-cell open segment.
+model  Projective edge symmetry at the 1D singlet fixed point
+
+given  Λ : open chain of 4 sites
+given  c : fermion on vertices(Λ)
+
+-- The two virtual spins on each physical cell occupy (1, 2) and (3, 4).
+-- Occupations encode the virtual spins via the Jordan–Wigner map. The parity
+-- strings make the σ operators on distinct sites commute in exact CAR algebra.
+define Z_1 ≔ 1 − 2 c†_1 c_1
+define Z_2 ≔ 1 − 2 c†_2 c_2
+define Z_3 ≔ 1 − 2 c†_3 c_3
+define Z_4 ≔ 1 − 2 c†_4 c_4
+define X_1 ≔ c_1 + c†_1
+define X_2 ≔ Z_1 (c_2 + c†_2)
+define X_3 ≔ Z_1 Z_2 (c_3 + c†_3)
+define X_4 ≔ Z_1 Z_2 Z_3 (c_4 + c†_4)
+define Y_1 ≔ i X_1 Z_1
+define Y_2 ≔ i X_2 Z_2
+define Y_3 ≔ i X_3 Z_3
+define Y_4 ≔ i X_4 Z_4
+
+-- −iX, −iY, and −iZ are spin-½ lifts of the three π rotations.
+define V_Lx ≔ −i X_1
+define V_Lz ≔ −i Z_1
+define V_Ly ≔ −i Y_1
+define V_Rx ≔ −i X_4
+define V_Rz ≔ −i Z_4
+
+-- The normalized factor system is read from V_a V_b = ω(a,b) V_ab.
+-- A rephasing multiplies ω(x,z) and ω(z,x) by the same factor since xz=zx.
+-- Thus ω(x,z)/ω(z,x)=−1 distinguishes this edge from a linear representation.
+claim  V_Lx V_Lx = −1
+claim  V_Lz V_Lz = −1
+claim  V_Lx V_Lz = −V_Ly
+claim  V_Lz V_Lx = V_Ly
+
+define U_Lx ≔ −X_1 X_2
+define U_Lz ≔ −Z_1 Z_2
+define U_x ≔ U_Lx (−X_3 X_4)
+define U_z ≔ U_Lz (−Z_3 Z_4)
+claim  U_Lx U_Lx = 1 and U_Lz U_Lz = 1
+claim  [U_Lx, U_Lz] = 0
+
+-- Intercell and intracell versions of the fixed point. The intercell projector
+-- leaves spins 1 and 4 free. The intracell one has a single product of singlets.
+define P_12 ≔ (1 − X_1 X_2 − Y_1 Y_2 − Z_1 Z_2) / 4
+define P_23 ≔ (1 − X_2 X_3 − Y_2 Y_3 − Z_2 Z_3) / 4
+define P_34 ≔ (1 − X_3 X_4 − Y_3 Y_4 − Z_3 Z_4) / 4
+define P_trivial ≔ P_12 P_34
+
+claim  P_23 P_23 = P_23 and P_trivial P_trivial = P_trivial
+claim  U_x P_trivial = P_trivial and U_z P_trivial = P_trivial
+claim  U_x P_23 = V_Lx V_Rx P_23 and U_z P_23 = V_Lz V_Rz P_23
+claim  [V_Lx V_Rx, V_Lz V_Rz] = 0
