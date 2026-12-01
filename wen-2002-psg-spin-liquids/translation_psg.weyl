@@ -1,0 +1,97 @@
+-- Wen, Quantum Orders and Symmetric Spin Liquids, Secs. IV B and V B.
+-- https://arxiv.org/abs/cond-mat/0107071v2
+model  Wen translation PSG and the Z₂B two-spinon translation
+
+given  Λ : open chain of 18 sites
+given  γ : Majorana on vertices(Λ)
+given  χ, η, a, u, v, s, t : real number
+
+-- Each disjoint Majorana triple represents one commuting Pauli algebra.
+-- This preserves the signs and complex coefficients of Pauli products
+-- in the exact CAR normal form.
+define X₁ ≔ i γ_2 γ_3
+define Y₁ ≔ i γ_3 γ_1
+define Z₁ ≔ i γ_2 γ_1
+define X₂ ≔ i γ_5 γ_6
+define Z₂ ≔ i γ_5 γ_4
+define X₃ ≔ i γ_8 γ_9
+define Y₃ ≔ i γ_9 γ_7
+define Z₃ ≔ i γ_8 γ_7
+define X₄ ≔ i γ_11 γ_12
+define Y₄ ≔ i γ_12 γ_10
+define X₅ ≔ i γ_14 γ_15
+define Z₅ ≔ i γ_14 γ_13
+define X₆ ≔ i γ_17 γ_18
+define Z₆ ≔ i γ_17 γ_16
+
+-- Eqs. 52–62 on the two coordinate parities of an even-by-even
+-- square lattice. Qubits 1 and 2 represent x and y parity, not spins.
+-- The X operators shift parities, and Z_y acts by (−1)^y.
+define X ≔ X₁
+define Y ≔ X₂
+define Zx ≔ Z₁
+define Zy ≔ Z₂
+define A_x ≔ X
+define A_y ≔ Y
+define B_x ≔ X Zy
+define B_y ≔ Y
+claim  A_x A_y A_x† A_y† = 1
+claim  B_x B_y B_x† B_y† = −1
+
+-- A site gauge W(x,y) = (−1)^(xy) relates the form with a sign in
+-- G_x (Eq. 62) to the form with a sign in G_y. It preserves the central
+-- commutator and converts the staggered link pattern between gauges.
+define W ≔ (1 + Zx + Zy − Zx Zy) / 2
+define H_A ≔ X (χ X₃ − η Y₃) + Y (χ X₃ + η Y₃)
+define H_B ≔ X (χ X₃ − η Y₃) + Zx Y (χ X₃ + η Y₃)
+define H_B_alt ≔ Zy X (χ X₃ − η Y₃) + Y (χ X₃ + η Y₃)
+claim  W W = 1
+claim  W B_x W = X
+claim  W B_y W = Zx Y
+claim  W H_B W = H_B_alt
+claim  [A_x, H_A] = 0
+claim  [A_y, H_A] = 0
+claim  B_x H_B B_x† − H_B = 0
+claim  B_y H_B B_y† − H_B = 0
+claim  X H_B X − H_B = −2 Zx Y (χ X₃ + η Y₃)
+
+-- Eqs. 57–62. In uniform gauge, the link-independent commutator
+-- lies in the assumed center {±1} of the IGG. The recursion for G_x
+-- along y, with G_y = 1 and G_x(x,0) = 1, fixes the lift for either sign.
+-- Site gauge conjugation leaves this central sign unchanged. The
+-- quotient acts as commuting translations in both classes.
+
+-- Eqs. 93–95, with the longer bonds omitted as in Eq. 93. Substitute
+-- u = cos(k_x), v = cos(k_y), and a for the on-site coefficient.
+-- The factors in Γ_i are Nambu and doubled-cell indices. A third
+-- bit labels k_y versus k_y + π on the same momentum orbit.
+define Γ₀ ≔ X₁ Z₂
+define Γ₁ ≔ X₁ X₂
+define Γ₂ ≔ Y₁ Z₂
+define Γ₃ ≔ Y₁ X₂
+define Γ₄ ≔ X₁
+define H_even ≔ −2 χ u Γ₀ − 2 η u Γ₂ + a Γ₄
+define H_odd ≔ −2 χ v Γ₁ + 2 η v Γ₃
+define H_k ≔ H_even + H_odd
+define H_shift ≔ H_even − H_odd
+claim  Z₂ H_k Z₂ = H_shift
+
+-- Eq. 96. On the pair of momentum orbits, exchange both k_y labels
+-- with the respective sublattice transformations. Overall Bloch
+-- phases are factored out. The two eigenvalues of the resulting X
+-- translation differ by a π shift in the physical pair momentum k_x.
+-- The cosines s, t of the second spinon's momentum are independent.
+define H_first ≔ H_even + Z₃ H_odd
+define H_second ≔ −2 χ s X₄ Z₅ − 2 η s Y₄ Z₅ + a X₄ + Z₆ (−2 χ t X₄ X₅ + 2 η t Y₄ X₅)
+define T_first_x ≔ Z₂ X₃
+define T_second_x ≔ Z₅ X₆
+define T_pair_x ≔ T_first_x T_second_x
+define T_pair_y ≔ Z₃ Z₆
+define H_pair ≔ H_first + H_second
+define P_pair_plus ≔ (1 + T_pair_x) / 2
+define P_pair_minus ≔ (1 − T_pair_x) / 2
+claim  [T_pair_x, T_pair_y] = 0
+claim  [H_pair, T_pair_x] = 0
+claim  T_pair_x P_pair_plus = P_pair_plus
+claim  T_pair_x P_pair_minus = −P_pair_minus
+claim  P_pair_plus P_pair_minus = 0

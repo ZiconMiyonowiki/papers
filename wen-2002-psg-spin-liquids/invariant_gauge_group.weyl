@@ -1,0 +1,57 @@
+-- Wen, Quantum Orders and Symmetric Spin Liquids, Secs. III B and IV A.
+-- https://arxiv.org/abs/cond-mat/0107071v2
+model  Wen Z₂A003n loop algebra and spinon dispersion
+
+given  Λ : open chain of 3 sites
+given  γ : Majorana on vertices(Λ)
+given  χ, η, λ, cx, cy, c2x, c2y : real number
+given  g0, gx, gy, gz : real number
+
+-- Represent the SU(2) gauge matrices by even Majorana bilinears.
+-- Their multiplication uses the exact CAR normal form.
+define τx ≔ i γ_2 γ_3
+define τy ≔ i γ_3 γ_1
+define τz ≔ i γ_2 γ_1
+claim  τx τx = 1
+claim  τy τy = 1
+claim  τz τz = 1
+claim  τx τy = i τz
+
+-- Eq. 39. U_x and U_y are link matrices. P₃ and P₄ are the two
+-- oriented four-link loops based at one site just below Eq. 41.
+define U_x ≔ χ τz + η τx
+define U_y ≔ χ τz − η τx
+define U_xxy ≔ λ τy
+define U_mxyy ≔ −λ τy
+define P₃ ≔ U_x U_x U_y U_xxy†
+define P₄ ≔ U_y U_y U_x U_mxyy†
+define r ≔ χ² + η²
+claim  P₃ = −i λ r (χ τx + η τz)
+claim  P₄ = i λ r (χ τx − η τz)
+claim  [P₃, P₄] = 4 i χ η λ² r² τy
+
+-- For nonzero χ, η, and λ, the two loop matrices span independent
+-- Pauli axes. The displayed commutators force gx = gy = gz = 0 for
+-- a preserving SU(2) matrix, leaving g0 = ±1 by unitarity. Invertible
+-- nearest-neighbor links propagate that same sign to neighboring sites.
+define G ≔ g0 + i (gx τx + gy τy + gz τz)
+claim  P₃ − P₄ = −2 i λ r χ τx
+claim  P₃ + P₄ = −2 i λ r η τz
+claim  [G, τx] = 2 gy τz − 2 gz τy
+claim  [G, τz] = 2 gx τy − 2 gy τx
+
+-- Eq. 41 after cos(2k_x ± k_y) is added over the two signs.
+-- cx, cy, c2x, c2y stand for cos(k_x), cos(k_y),
+-- cos(2k_x), cos(2k_y). The Pauli direction of each component
+-- follows the link convention in Eq. 39.
+define e1 ≔ −2 χ (cx + cy)
+define e2 ≔ −2 η (cx − cy)
+define e3 ≔ −4 λ (c2x cy − cx c2y)
+define H ≔ e1 τz + e2 τx + e3 τy
+claim  H : Hermitian
+claim  H H = (e1² + e2² + e3²) τx τx
+
+-- With cx = cy = 0 the polynomial vanishes. For nonzero χ, η,
+-- the following identities force both cosines to vanish at any node.
+claim  (η e1 + χ e2) τz = −4 χ η cx τz
+claim  (η e1 − χ e2) τz = −4 χ η cy τz
