@@ -1,0 +1,57 @@
+-- Tang and Wen, arXiv:1204.0520v2, Eqs. 1–5.
+-- https://arxiv.org/abs/1204.0520v2
+model  Tang and Wen lattice symmetries and interface spinors
+
+given  Λ : open chain of 2 sites
+given  u, d : fermion on vertices(Λ)
+given  t, ds, dp, m : real number
+
+-- Eq. 1 on one nearest-neighbor bond. Applying the same operators
+-- at every bond gives the symmetry on a full chain.
+define Nup ≔ u†_1 u_1 + u†_2 u_2
+define Ndown ≔ d†_1 d_1 + d†_2 d_2
+define spin ≔ (Nup − Ndown) / 2
+define hop ≔ u†_1 u_2 + d†_1 d_2
+define onsite ≔ u†_1 d†_1 + u†_2 d†_2
+define bond_pair ≔ u†_2 d†_1 − u†_1 d†_2
+define H_real ≔ −t (hop + hop†) − 2 ds (onsite + onsite†)
+define H_imag ≔ i dp (bond_pair − bond_pair†) / 2
+define H ≔ H_real + H_imag
+
+-- Physical time reversal is R K in the real occupation basis. On
+-- the one-fermion states R acts as a real quarter rotation, and on
+-- the vacuum and doubly occupied states it acts as the identity.
+define R₁ ≔ 1 − u†_1 u_1 − d†_1 d_1 + 2 u†_1 u_1 d†_1 d_1 − u†_1 d_1 + d†_1 u_1
+define R₂ ≔ 1 − u†_2 u_2 − d†_2 d_2 + 2 u†_2 u_2 d†_2 d_2 − u†_2 d_2 + d†_2 u_2
+define R ≔ R₁ R₂
+define parity ≔ (1 − 2 u†_1 u_1) (1 − 2 d†_1 d_1) (1 − 2 u†_2 u_2) (1 − 2 d†_2 d_2)
+claim  R R† = 1
+claim  R R = parity
+claim  R u_1 R† = d_1
+claim  R d_1 R† = −u_1
+claim  R (H_real − H_imag) R† = H
+claim  [spin, H] = 0
+claim  H : Hermitian
+
+-- The continuum equation pairs components (1,3) and (2,4) in the
+-- paper's basis. Each pair has a differential matrix Z ∂_x + i Y m.
+-- Three auxiliary Majoranas represent the Pauli matrices on a pair.
+given  Ξ : open chain of 3 sites
+given  γ : Majorana on vertices(Ξ)
+define X ≔ i γ_2 γ_3
+define Y ≔ i γ_3 γ_1
+define Z ≔ i γ_2 γ_1
+
+-- For the paper's interface profile, ∂_x sech(x) = −m sech(x) with
+-- m = tanh(x). The changing mass is +m for the first pair (Eq. 2)
+-- and −m for the second pair (Eq. 4). The constant-mass pair has no
+-- decaying solution at both ends. The two kernels select the indicated
+-- relative signs on the R/L components of the complex edge modes.
+define kernel_plus ≔ (1 + X) / 2
+define kernel_minus ≔ (1 − X) / 2
+define interface_plus ≔ −m Z + i m Y
+define interface_minus ≔ −m Z − i m Y
+claim  X kernel_plus = kernel_plus
+claim  X kernel_minus = −kernel_minus
+claim  interface_plus kernel_plus = 0
+claim  interface_minus kernel_minus = 0

@@ -1,0 +1,112 @@
+-- Tang and Wen, Interaction effects on 1D fermionic symmetry protected topological phases.
+-- https://arxiv.org/abs/1204.0520v2
+model  Tang and Wen edge interactions for time reversal and spin rotation
+
+given  Λ : open chain of 4 sites
+given  f : fermion on vertices(Λ)
+given  x, y : real number
+
+-- Each index labels a stacked chain's complex interface zero mode (Eqs. 2–5).
+-- Its two Majorana components make one complex mode. Time reversal is
+-- antiunitary and sends f to +i f† for N = +1, or −i f† for N = −1.
+define a₁ ≔ f_1 + f†_1
+define b₁ ≔ −i (f_1 − f†_1)
+define Ta_plus ≔ i f†_1 − i f_1
+define Tb_plus ≔ i (i f†_1 + i f_1)
+claim  Ta_plus = b₁
+claim  Tb_plus = −a₁
+
+define n₁ ≔ f†_1 f_1
+define n₂ ≔ f†_2 f_2
+define n₃ ≔ f†_3 f_3
+define n₄ ≔ f†_4 f_4
+define q₁ ≔ 1 − 2 n₁
+define q₂ ≔ 1 − 2 n₂
+define S₁ ≔ (−1 + 2 n₁) / 4
+define S₂ ≔ (−1 + n₁ + n₂) / 2
+define S₄ ≔ (−2 + n₁ + n₂ + n₃ + n₄) / 2
+claim  [S₁, f_1] = −f_1 / 2
+claim  S₁ S₁ = 1 / 16
+claim  (−i f_1) (i f†_1) = 1 − n₁
+
+-- At the same sign every Hermitian hopping is T-odd, even with complex
+-- amplitude. Opposite signs make it T-even. Pairing carries one unit of S_z.
+define w ≔ x + i y
+define w_bar ≔ x − i y
+define H_hop ≔ w f†_1 f_2 + w_bar f†_2 f_1
+define TH_same ≔ w_bar (−i f_1) (i f†_2) + w (−i f_2) (i f†_1)
+define TH_opposite ≔ w_bar (−i f_1) (−i f†_2) + w (i f_2) (i f†_1)
+define pair_create ≔ f†_1 f†_2
+claim  H_hop : Hermitian
+claim  [S₂, H_hop] = 0
+claim  TH_same = −H_hop
+claim  TH_opposite = H_hop
+claim  H_hop H_hop = (x² + y²) (n₁ (1 − n₂) + (1 − n₁) n₂)
+claim  [S₂, pair_create] = pair_create
+
+-- The same-sign N = 2 density interaction leaves two levels of rank two.
+define H₂ ≔ q₁ q₂
+define TH₂ ≔ (1 − 2 f_1 f†_1) (1 − 2 f_2 f†_2)
+define even₂ ≔ (1 − n₁) (1 − n₂) + n₁ n₂
+define odd₂ ≔ (1 − n₁) n₂ + n₁ (1 − n₂)
+claim  TH₂ = H₂
+claim  [S₂, H₂] = 0
+claim  H₂ even₂ = even₂
+claim  H₂ odd₂ = −odd₂
+
+-- Eq. 6 and Fig. 3. With V1234 = x + i y, the only active Fock
+-- states are |0101> and |1010>. The normalized interaction below has
+-- eigenvalues +1 and −1 on this rank-two space and zero on its complement.
+define A ≔ f†_1 f_2 f†_3 f_4
+define TA ≔ (−i f_1) (i f†_2) (−i f_3) (i f†_4)
+define p1010 ≔ n₁ (1 − n₂) n₃ (1 − n₄)
+define p0101 ≔ (1 − n₁) n₂ (1 − n₃) n₄
+define active ≔ p1010 + p0101
+define H₄ ≔ A + A†
+define H₄_complex ≔ w A + w_bar A†
+define high ≔ (active + H₄) / 2
+define low ≔ (active − H₄) / 2
+define zero ≔ 1 − active
+
+claim  TA = A†
+claim  w_bar TA + w TA† = H₄_complex
+claim  [S₄, H₄_complex] = 0
+claim  A A = 0
+claim  A A† = p1010
+claim  A† A = p0101
+claim  H₄_complex H₄_complex = (x² + y²) active
+claim  H₄ high = high
+claim  H₄ low = −low
+claim  H₄ zero = 0
+claim  high high = high
+claim  low low = low
+claim  high low = 0
+
+-- Rotated time reversal T̃ = U_(−π) T in Eqs. 7–8. In the real
+-- occupation basis K leaves f unchanged. The linear parts below give
+-- T̃² = +1 for N = +1 and −1 for N = −1 and N = 2.
+-- The 2π rotation (fermion parity) is reversed in the odd-N sectors.
+define plus_unitary ≔ a₁
+define minus_unitary ≔ f_1 − f†_1
+define same_unitary ≔ (f_1 − f†_1) (f_2 − f†_2)
+claim  plus_unitary plus_unitary = 1
+claim  minus_unitary minus_unitary = −1
+claim  same_unitary same_unitary = −1
+claim  plus_unitary f_1 plus_unitary† = f†_1
+claim  minus_unitary f_1 minus_unitary† = −f†_1
+claim  same_unitary f_1 same_unitary† = f†_1
+claim  same_unitary f_2 same_unitary† = f†_2
+claim  [plus_unitary, q₁]₊ = 0
+claim  [minus_unitary, q₁]₊ = 0
+claim  [same_unitary, q₁ q₂] = 0
+
+-- Eq. 9. With Z₂ spin rotation the all-creation interaction below
+-- has spin charge 2, so it is invariant under the generator at θ = π.
+-- A 2n-creation interaction has charge n. Combining this channel with the
+-- four-chain channel gives gcd(4, 2n): Z₄ for even n and Z₂ for odd n.
+define C ≔ f†_1 f†_2 f†_3 f†_4
+define TC ≔ (−i f_1) (−i f_2) (−i f_3) (−i f_4)
+claim  [S₄, C] = 2 C
+claim  TC = C†
+claim  C C† = n₁ n₂ n₃ n₄
+claim  C† C = (1 − n₁) (1 − n₂) (1 − n₃) (1 − n₄)
