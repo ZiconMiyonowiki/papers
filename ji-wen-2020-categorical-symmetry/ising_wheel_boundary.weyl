@@ -1,0 +1,110 @@
+-- Wenjie Ji and Xiao-Gang Wen, Phys. Rev. Research 2, 033417 (2020).
+-- https://arxiv.org/abs/1912.13492, Sec. II B–D, Eqs. (14)–(23), (30)–(32).
+model  Ji-Wen categorical symmetry on the four-spoke disk
+
+given  Λ : ring of 8 sites
+given  σ : qubit on vertices(Λ)
+given  B, J, U : real number
+
+-- Register 1…4 holds the four spokes (the Ising spins), 5…8 the rim
+-- links (successive pairs of spokes). The terms encode wheel incidence.
+define Z_1 ≔ σᶻ_1
+define Z_2 ≔ σᶻ_2
+define Z_3 ≔ σᶻ_3
+define Z_4 ≔ σᶻ_4
+define Z_5 ≔ σᶻ_5
+define Z_6 ≔ σᶻ_6
+define Z_7 ≔ σᶻ_7
+define Z_8 ≔ σᶻ_8
+define X_1 ≔ σˣ_1
+define X_2 ≔ σˣ_2
+define X_3 ≔ σˣ_3
+define X_4 ≔ σˣ_4
+define X_5 ≔ σˣ_5
+define X_6 ≔ σˣ_6
+define X_7 ≔ σˣ_7
+define X_8 ≔ σˣ_8
+
+-- G_i is the triangular plaquette flux, A the wheel's central star.
+define G_1 ≔ Z_1 Z_5 Z_2
+define F_1 ≔ X_8 X_1 X_5
+define G_2 ≔ Z_2 Z_6 Z_3
+define F_2 ≔ X_5 X_2 X_6
+define G_3 ≔ Z_3 Z_7 Z_4
+define F_3 ≔ X_6 X_3 X_7
+define G_4 ≔ Z_4 Z_8 Z_1
+define F_4 ≔ X_7 X_4 X_8
+define A ≔ X_1 X_2 X_3 X_4
+define M ≔ Z_5 Z_6 Z_7 Z_8
+define Q ≔ (1 + G_1) (1 + G_2) (1 + G_3) (1 + G_4) / 16
+define Q_disk ≔ Q (1 + A) / 2
+define H ≔ −B (F_1 + F_2 + F_3 + F_4) − J (Z_5 + Z_6 + Z_7 + Z_8) + U (4 − G_1 − G_2 − G_3 − G_4)
+
+-- Eq. (29) on Fig. 2(a) has precisely four flux terms and one star.
+define H_bulk ≔ −U (A + G_1 + G_2 + G_3 + G_4)
+define H_rim ≔ −B (F_1 + F_2 + F_3 + F_4) − J (Z_5 + Z_6 + Z_7 + Z_8)
+claim  (H_bulk + H_rim + 5 U) Q_disk = H Q_disk
+
+-- Q imposes zero flux (U → +∞). Restrict to A=+1 for the vacuum
+-- disk sector. M equals the product of fluxes and is then +1.
+claim  H† = H
+claim  [H, A] = 0
+claim  [H, Q] = 0
+claim  [A, Q] = 0
+claim  Q Q = Q
+claim  Q_disk Q_disk = Q_disk
+claim  A A = 1
+claim  G_1 G_2 G_3 G_4 = M
+claim  M Q = Q
+
+-- An isometry from the Ising spins with all rim links initialized in
+-- their Z=+1 state attaches link (i,i+1) with Z_link=Z_i Z_{i+1}.
+-- The commuting parity-controlled flips on the rim are the Clifford encoder.
+define C_1 ≔ (1 + Z_1 Z_2 + X_5 − Z_1 Z_2 X_5) / 2
+define C_2 ≔ (1 + Z_2 Z_3 + X_6 − Z_2 Z_3 X_6) / 2
+define C_3 ≔ (1 + Z_3 Z_4 + X_7 − Z_3 Z_4 X_7) / 2
+define C_4 ≔ (1 + Z_4 Z_1 + X_8 − Z_4 Z_1 X_8) / 2
+
+-- The C_i commute: their controls are spoke Z operators and their
+-- Pauli X targets are distinct rim links. The next identities assemble
+-- conjugation by their product from its action on each Hamiltonian term.
+claim  C_1 C_1 = 1 and C_2 C_2 = 1 and C_3 C_3 = 1 and C_4 C_4 = 1
+claim  [C_1, C_2] = 0 and [C_1, A] = 0 and [C_2, A] = 0 and [C_3, A] = 0 and [C_4, A] = 0
+claim  C_1 Z_5 C_1 = G_1 and C_2 Z_6 C_2 = G_2 and C_3 Z_7 C_3 = G_3 and C_4 Z_8 C_4 = G_4
+claim  C_1 C_4 X_1 C_4 C_1 = F_1 and C_2 C_1 X_2 C_1 C_2 = F_2
+claim  C_3 C_2 X_3 C_2 C_3 = F_3 and C_4 C_3 X_4 C_3 C_4 = F_4
+
+define Q_link ≔ (1 + Z_5) (1 + Z_6) (1 + Z_7) (1 + Z_8) / 16
+define H_decoded ≔ −B (X_1 + X_2 + X_3 + X_4) − J (G_1 + G_2 + G_3 + G_4) + U (4 − Z_5 − Z_6 − Z_7 − Z_8)
+define H_Ising ≔ −B (X_1 + X_2 + X_3 + X_4) − J (Z_1 Z_2 + Z_2 Z_3 + Z_3 Z_4 + Z_4 Z_1)
+
+claim  H_decoded Q_link = H_Ising Q_link
+
+-- The local conjugations send each flux G_i to Z on its rim link and
+-- fix A. Thus the decoded vacuum disk projector is Q_link (1+A)/2.
+-- Four fixed rim spins and the even sector of four spokes give dimension 2³.
+
+-- Eq. (23). U_s(1,2) has dressed rim endpoints 4|1 and 2|3.
+-- U_d(2,3) intersects one of those links, the single-link patch on 1|2 intersects none.
+define U_s ≔ F_1 F_2
+define U_d_cross ≔ Z_6 Z_7
+define U_d_clear ≔ Z_5
+define U_d_both ≔ Z_6 Z_7 Z_8
+
+claim  U_s = X_8 X_1 X_2 X_6
+claim  [Q, U_s] = 0
+claim  [Q, U_d_cross] = 0
+claim  [A, U_s] = 0
+claim  [A, U_d_cross] = 0
+claim  U_s U_s = 1
+claim  U_d_cross U_d_cross = 1
+claim  [U_s, U_d_cross]₊ = 0
+claim  [U_s, U_d_clear] = 0
+claim  [U_s, U_d_both] = 0
+
+-- Decoding U_s sends F_1 F_2 to X_1 X_2 by the local conjugation above.
+-- Decoding the flux patch gives G_2 G_3 and its intermediate spin cancels.
+define Us_Ising ≔ X_1 X_2
+define Ud_Ising ≔ Z_2 Z_4
+claim  G_2 G_3 Q_link = Ud_Ising Q_link
+claim  [Us_Ising, Ud_Ising]₊ = 0

@@ -1,0 +1,51 @@
+-- Wenjie Ji and Xiao-Gang Wen, Phys. Rev. Research 2, 033417 (2020).
+-- https://arxiv.org/abs/1912.13492, Sec. II E, Eqs. (33), (38), (43), (44).
+model  Modular fixed vectors for the Ji-Wen Ising boundary
+
+given  Λ : open chain of 2 sites
+given  c : fermion on vertices(Λ)
+
+-- The four basis states |00>, |01>, |10>, |11> stand for 1,e,m,f.
+-- Use two Jordan–Wigner qubits to check the rational matrices exactly.
+define Z_1 ≔ 1 − 2 c†_1 c_1
+define Z_2 ≔ 1 − 2 c†_2 c_2
+define X_1 ≔ c_1 + c†_1
+define X_2 ≔ Z_1 (c_2 + c†_2)
+define Y_1 ≔ −i (c_1 − c†_1)
+define Y_2 ≔ −i Z_1 (c_2 − c†_2)
+
+-- S is the Hadamard on both bits composed with their exchange.
+-- It has mutual phase -1 for e,m. T has a negative entry only at f.
+define swap ≔ (1 + X_1 X_2 + Y_1 Y_2 + Z_1 Z_2) / 2
+define S ≔ (X_1 + Z_1) (X_2 + Z_2) swap / 2
+define T ≔ (1 + Z_1 + Z_2 − Z_1 Z_2) / 2
+define P_1 ≔ (1 + Z_1) (1 + Z_2) / 4
+define P_e ≔ X_2 P_1 X_2
+define P_m ≔ X_1 P_1 X_1
+
+claim  S† = S
+claim  S S = 1
+claim  T† = T
+claim  T T = 1
+claim  (S T) (S T) (S T) = 1
+claim  P_e S P_m = −X_2 P_1 X_1 / 2
+claim  [S, swap] = 0
+claim  [T, swap] = 0
+
+-- Group averaging projects onto the common S,T fixed subspace. e_vec
+-- and m_vec represent the two candidate boundary vectors as columns.
+define common ≔ (1 + S + T + S T + T S + S T S) / 6
+define e_vec ≔ (1 + X_2) P_1
+define m_vec ≔ (1 + X_1) P_1
+
+claim  common common = common
+claim  S common = common
+claim  T common = common
+claim  common = (2 e_vec e_vec† − e_vec m_vec† − m_vec e_vec† + 2 m_vec m_vec†) / 3
+claim  common e_vec = e_vec
+claim  common m_vec = m_vec
+claim  swap e_vec = m_vec
+
+-- The verified range consists of (a+b,a,b,0). A gapped partition
+-- vector has vacuum entry 1 and nonnegative integral multiplicities.
+-- Thus a+b=1 leaves just the e or m boundary from Eqs. (33) and (38).
