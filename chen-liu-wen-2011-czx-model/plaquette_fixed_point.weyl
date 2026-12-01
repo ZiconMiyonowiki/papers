@@ -1,0 +1,68 @@
+-- Xie Chen, Zheng-Xin Liu, and Xiao-Gang Wen, Phys. Rev. B 84, 235141 (2011).
+-- https://arxiv.org/abs/1106.4752
+-- Sec. III, Eqs. (1)–(8). Occupations label the spin basis in an exact CAR
+-- encoding. Mode labels index spin slots in the terms below, ordered for the
+-- Jordan–Wigner map. Slots 1–4 are reused in the separate checks on an on-site
+-- block, a plaquette block, and a link joining two aligned pairs.
+model  The CZX on-site symmetry and plaquette fixed point
+
+given  Λ : open chain of 12 sites
+given  c : fermion on vertices(Λ)
+
+define n_1 ≔ c†_1 c_1
+define n_2 ≔ c†_2 c_2
+define n_3 ≔ c†_3 c_3
+define n_4 ≔ c†_4 c_4
+define n_5 ≔ c†_5 c_5
+define n_6 ≔ c†_6 c_6
+define n_7 ≔ c†_7 c_7
+define n_8 ≔ c†_8 c_8
+define n_9 ≔ c†_9 c_9
+define n_10 ≔ c†_10 c_10
+define n_11 ≔ c†_11 c_11
+define n_12 ≔ c†_12 c_12
+
+-- Eq. (4): CZ acts by −1 only on |11⟩. Consecutive Jordan–Wigner strings
+-- cancel in pairs in the product X₁ X₂ X₃ X₄.
+define C_site ≔ (1 − 2 n_1 n_2) (1 − 2 n_2 n_3) (1 − 2 n_3 n_4) (1 − 2 n_4 n_1)
+define X_site ≔ (c†_1 − c_1) (c_2 + c†_2) (c†_3 − c_3) (c_4 + c†_4)
+define U_site ≔ X_site C_site
+claim  U_site U_site = 1
+
+-- A plaquette flip is Eq. (6)'s |1111⟩⟨0000| + |0000⟩⟨1111|.
+-- Eq. (7)'s projector on slots a,b is 1 − n_a − n_b + 2 n_a n_b.
+define X_plaquette ≔ c†_1 c†_2 c†_3 c†_4 + c_4 c_3 c_2 c_1
+define P_up ≔ 1 − n_5 − n_6 + 2 n_5 n_6
+define P_down ≔ 1 − n_7 − n_8 + 2 n_7 n_8
+define P_left ≔ 1 − n_9 − n_10 + 2 n_9 n_10
+define P_right ≔ 1 − n_11 − n_12 + 2 n_11 n_12
+define H_plaquette ≔ −X_plaquette P_up P_down P_left P_right
+claim  H_plaquette : Hermitian
+
+-- Adjacent terms overlap only through diagonal projectors and a flip of a
+-- plaquette containing a projected pair. Any choice of pair has the same
+-- restriction to the aligned subspace. Both plaquette flip factors are even.
+define P_pair ≔ 1 − n_1 − n_2 + 2 n_1 n_2
+claim  P_pair X_plaquette = X_plaquette and X_plaquette P_pair = X_plaquette
+
+-- Invariance under the X part of the global symmetry uses the simultaneous
+-- complement of each projected pair and of all four central spins.
+claim  X_site P_pair X_site = P_pair
+claim  X_site X_plaquette X_site = X_plaquette
+
+-- For the CZ part, two sites on one plaquette link contribute two CZ gates.
+-- With paired spins (1,3) and (2,4) aligned on their respective plaquettes,
+-- the gates (1,2) and (3,4) cancel. Phases involving spectator spins commute
+-- with the central flip and the diagonal projectors.
+define P_pair_13 ≔ 1 − n_1 − n_3 + 2 n_1 n_3
+define P_pair_24 ≔ 1 − n_2 − n_4 + 2 n_2 n_4
+define P_link ≔ P_pair_13 P_pair_24
+define C_link ≔ (1 − 2 n_1 n_2) (1 − 2 n_3 n_4)
+claim  C_link P_link = P_link
+
+-- Eq. (8): the +1 eigenstate of the plaquette flip in the aligned subspace
+-- minimizes the local term when its four neighbors satisfy the projectors.
+define P_aligned ≔ (1 − n_1) (1 − n_2) (1 − n_3) (1 − n_4) + n_1 n_2 n_3 n_4
+define P_GHZ ≔ (P_aligned + X_plaquette) / 2
+claim  X_plaquette X_plaquette = P_aligned
+claim  P_GHZ P_GHZ = P_GHZ and X_plaquette P_GHZ = P_GHZ

@@ -1,0 +1,47 @@
+-- Chen, Liu, and Wen, arXiv:1106.4752, Secs. IV–V, Eqs. (18)–(20), and Sec. VI.
+-- Restrict the effective boundary symmetry to a three-spin interval of the
+-- four-spin ring. Localization at the two ends recovers the paper's normalized
+-- associator without choosing a gauge for the MPUO reduction tensors.
+model  CZX interval endpoint obstruction and ℤ₂ cocycle
+
+given  Λ : open chain of 4 sites
+given  c : fermion on vertices(Λ)
+
+-- Occupation basis and Jordan–Wigner forms of the Pauli-X products.
+define a ≔ c†_1 c_1
+define b ≔ c†_2 c_2
+define c_bit ≔ c†_3 c_3
+define d ≔ c†_4 c_4
+define Z_left ≔ 1 − 2 a
+define Z_right ≔ 1 − 2 c_bit
+define X_interval ≔ (c_1 + c†_1) (c†_2 − c_2) (c_3 + c†_3)
+define X_ring ≔ (c†_1 − c_1) (c_2 + c†_2) (c†_3 − c_3) (c_4 + c†_4)
+define CZ_interval ≔ (1 − 2 a b) (1 − 2 b c_bit)
+define CZ_ring ≔ CZ_interval (1 − 2 c_bit d) (1 − 2 d a)
+define U_ring ≔ X_ring CZ_ring
+define U_interval ≔ X_interval CZ_interval
+
+claim  U_ring U_ring = 1
+claim  U_interval U_interval = Z_left Z_right
+
+-- Multiplying three restricted actions in the two orders transports the
+-- left endpoint factor through U_interval in one order. The right endpoint
+-- picks up the same sign, so the full operator product remains associative.
+-- For normalized ℤ₂ data the only nonidentity triple is (g,g,g). Its sign
+-- survives all normalized 2-cochain rephasings, since δβ(g,g,g) = 1.
+define ω_ggg ≔ U_interval Z_left U_interval† Z_left
+claim  ω_ggg = −1
+
+-- The normalized representative ω(a,b,c)=(-1)^(abc) as a diagonal operator.
+-- Its value is +1 when any group element is the identity. Multiplication of
+-- group labels is XOR. This evaluates Eq. (19) on all four input bits at once.
+define ab ≔ a + b − 2 a b
+define bc ≔ b + c_bit − 2 b c_bit
+define cd ≔ c_bit + d − 2 c_bit d
+define phase_change ≔ 1 − ω_ggg
+define ω_bcd ≔ 1 − phase_change b c_bit d
+define ω_a_bc_d ≔ 1 − phase_change a bc d
+define ω_abc ≔ 1 − phase_change a b c_bit
+define ω_ab_c_d ≔ 1 − phase_change ab c_bit d
+define ω_a_b_cd ≔ 1 − phase_change a b cd
+claim  ω_bcd ω_a_bc_d ω_abc = ω_ab_c_d ω_a_b_cd
