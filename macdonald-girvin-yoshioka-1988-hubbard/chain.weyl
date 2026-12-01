@@ -1,0 +1,22 @@
+-- A. H. MacDonald, S. M. Girvin, D. Yoshioka, t/U expansion for the Hubbard model.
+-- Phys. Rev. B 37, 9753 (1988). https://doi.org/10.1103/PhysRevB.37.9753
+-- Three-site open chain through fourth order. The chemical potential U/2 selects
+-- the singly occupied manifold as the ground block; it is constant at half filling.
+model  Hubbard strong coupling: fourth-order expansion on three sites
+
+units  U = 1
+given  Λ : open chain of 3 sites
+given  c↑, c↓ : fermion on vertices(Λ)
+given  U : energy
+given  t : small parameter
+given  𝒮 : spin rotations of (c↑, c↓)
+
+define H₀ ≔ U Σ_i c↑†_i c↑_i c↓†_i c↓_i − (1/2) U Σ_i (c↑†_i c↑_i + c↓†_i c↓_i)
+define V ≔ −t Σ_i (c↑†_i c↑_{i+1} + c↑†_{i+1} c↑_i + c↓†_i c↓_{i+1} + c↓†_{i+1} c↓_i)
+define H ≔ H₀ + V
+
+claim  H : Hermitian
+claim  H : invariant under 𝒮
+
+expand H_eff ≔ SW of H around H₀ to O(t⁵)
+compare H_eff with exact spectrum

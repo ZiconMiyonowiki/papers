@@ -1,0 +1,26 @@
+-- A. H. MacDonald, S. M. Girvin, D. Yoshioka (1988), equations (3)-(4).
+-- https://doi.org/10.1103/PhysRevB.37.9753
+-- Resolve one bond into changes +1, -1, and 0 of the doublon number.
+-- Summing this bond identity gives the decomposition on an arbitrary lattice.
+model  Hubbard hopping graded by double occupancy
+
+given  Λ : open chain of 2 sites
+given  c↑, c↓ : fermion on vertices(Λ)
+given  t : real number
+
+define n↑₁ ≔ c↑†_1 c↑_1
+define n↓₁ ≔ c↓†_1 c↓_1
+define n↑₂ ≔ c↑†_2 c↑_2
+define n↓₂ ≔ c↓†_2 c↓_2
+define D ≔ n↑₁ n↓₁ + n↑₂ n↓₂
+define T ≔ −t (c↑†_1 c↑_2 + c↑†_2 c↑_1 + c↓†_1 c↓_2 + c↓†_2 c↓_1)
+define A ≔ −t (n↓₁ c↑†_1 c↑_2 (1 − n↓₂) + n↓₂ c↑†_2 c↑_1 (1 − n↓₁) + n↑₁ c↓†_1 c↓_2 (1 − n↑₂) + n↑₂ c↓†_2 c↓_1 (1 − n↑₁))
+define B ≔ A†
+define C ≔ T − A − B
+
+claim  T : Hermitian
+claim  C : Hermitian
+claim  [D, A] = A
+claim  [D, B] = −B
+claim  [D, C] = 0
+claim  A + B + C = T
